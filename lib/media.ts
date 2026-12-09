@@ -1,7 +1,10 @@
 export const CASE_HEROES: Record<string, string> = {
   "/work/wanderly": "/case/wanderly/cover.gif",
   "/work/credcare": "/case/credcare/cover.gif",
-  "/work/upi-failure-recovery": "/case/upi/cover.gif"
+  "/work/upi-failure-recovery": "/case/upi/cover.gif",
+  "/work/cars24": "/me/thumbnail_cars24.png",
+  "/work/refund-clarity": "/me/thumbnail_irctc.png",
+  "/work/cartographer": "/me/thumbnail_cartographer.webp"
 };
 
 const warmed = new Set<string>();

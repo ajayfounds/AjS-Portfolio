@@ -160,6 +160,52 @@ export const projects: Project[] = [
     team: "Solo",
     timeframe: "2026"
   },
+  // Cars24 Sell Car — independent concept
+  {
+    num: "06",
+    name: "Cars24 Sell Car",
+    cat: "Automotive · Independent concept",
+    tags: ["Product", "UX/UI"],
+    status: "Case study",
+    href: "/work/cars24",
+    caseHref: "/work/cars24",
+    img: "/me/thumbnail_cars24.png",
+    desc: "An estimate sellers can plan around ... variant and condition checked on the phone before booking, so the surprise doesn't wait for the doorstep.",
+    role: "Product Designer",
+    team: "Solo",
+    timeframe: "2026"
+  },
+  // IRCTC Refund Clarity — independent concept
+  {
+    num: "07",
+    name: "IRCTC Refund Clarity",
+    cat: "Rail · Independent concept",
+    tags: ["Product", "Research"],
+    status: "Case study",
+    href: "/work/refund-clarity",
+    caseHref: "/work/refund-clarity",
+    img: "/me/thumbnail_irctc.png",
+    desc: "A late train still means filing a TDR ... on a late ticket, cancelling becomes the claim, so three decisions become one tap.",
+    role: "Product Designer",
+    team: "Solo",
+    timeframe: "2026"
+  },
+  // The Cartographer — a playable 3D browser game, built with Claude
+  {
+    num: "08",
+    name: "The Cartographer",
+    cat: "3D browser game · Built with AI",
+    tags: ["AI build", "Game"],
+    status: "Shipped",
+    href: "https://theoldtales.vercel.app",
+    caseHref: "/work/cartographer",
+    live: true,
+    img: "/me/thumbnail_cartographer.webp",
+    desc: "A third-person exploration puzzle game you can play in the browser ... I directed it and set the look, Claude wrote it in Three.js.",
+    role: "Director, AI builder",
+    team: "Me + Claude",
+    timeframe: "2026"
+  },
   // Archived — restore by removing `hidden: true` (same pattern as Sage below)
   {
     num: "06",
