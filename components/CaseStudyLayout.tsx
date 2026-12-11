@@ -10,7 +10,20 @@ import ProjectDock from "./ProjectDock";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-export type Toc = { id: string; num: string; label: string; sub?: boolean };
+export type Toc = { id: string; num: string; label: string; sub?: boolean; star?: boolean };
+
+// A small hand-drawn star that marks the design sections in the contents list.
+function TocStar() {
+  return (
+    <svg className="cs-toc-star" viewBox="0 0 24 24" aria-hidden>
+      <path d="M12 2.8c.5 0 .9.3 1.1.8l2 4.6 5 .5c.5 0 .9.4 1 .8.2.5 0 1-.3 1.3l-3.8 3.4 1.1 4.9c.1.5-.1 1-.5 1.2-.4.3-.9.3-1.3.1L12 17.8l-4.3 2.6c-.4.2-.9.2-1.3-.1-.4-.3-.6-.7-.5-1.2L7 14.2 3.2 10.8c-.4-.3-.5-.8-.3-1.3.1-.4.5-.8 1-.8l5-.5 2-4.6c.2-.5.6-.8 1.1-.8Z" />
+      <circle cx="9.6" cy="10.4" r=".9" className="cs-toc-star__eye" />
+      <circle cx="14.4" cy="10.4" r=".9" className="cs-toc-star__eye" />
+      <path d="M10.4 13c.9.8 2.3.8 3.2 0" className="cs-toc-star__smile" />
+    </svg>
+  );
+}
+
 
 // Sticky table-of-contents rail + scrollspy, wrapping the case-study body.
 export default function CaseStudyLayout({
@@ -131,8 +144,9 @@ export default function CaseStudyLayout({
                 <a
                   key={t.id}
                   href={`#${t.id}`}
-                  className={`cs__toc-link${active === t.id ? " is-active" : ""}${t.sub ? " cs__toc-link--sub" : ""}`}
+                  className={`cs__toc-link${active === t.id ? " is-active" : ""}${t.sub ? " cs__toc-link--sub" : ""}${t.star ? " has-star" : ""}`}
                 >
+                  {t.star && <TocStar />}
                   <span className="cs__toc-label">{t.label}</span>
                 </a>
               ))}
@@ -183,9 +197,10 @@ export default function CaseStudyLayout({
             <a
               key={t.id}
               href={`#${t.id}`}
-              className={`cs-menu__toc-link${active === t.id ? " is-active" : ""}${t.sub ? " cs-menu__toc-link--sub" : ""}`}
+              className={`cs-menu__toc-link${active === t.id ? " is-active" : ""}${t.sub ? " cs-menu__toc-link--sub" : ""}${t.star ? " has-star" : ""}`}
               onClick={() => setMenuOpen(false)}
             >
+              {t.star && <TocStar />}
               <span className="cs-menu__toc-label">{t.label}</span>
             </a>
           ))}

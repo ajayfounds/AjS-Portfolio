@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
 import { useRouter } from "next/navigation";
 import FlowField from "./FlowField";
+import IntroTitle from "./IntroTitle";
 import { site, seedVisitors, VISITOR_COLORS, mulberry32 } from "@/lib/data";
 
 // deterministic hand-drawn-looking signature (matches the gallery)
@@ -238,6 +239,20 @@ export default function Intro() {
     });
   }, []);
 
+  // a few shooting stars, each on its own slow cycle so they never fire together
+  const meteors = useMemo(
+    () =>
+      Array.from({ length: 7 }, (_, i) => ({
+        id: i,
+        top: -5 + Math.random() * 45,
+        left: 35 + Math.random() * 70,
+        len: 90 + Math.random() * 120,
+        dur: 7 + Math.random() * 7,
+        delay: 1.2 + i * 1.6 + Math.random() * 1.4
+      })),
+    []
+  );
+
   const onCardMove = (e: React.MouseEvent) => {
     if (tool !== "tilt") return;
     const el = cardRef.current;
@@ -391,6 +406,19 @@ export default function Intro() {
             {step === "intro" && <FlowField className="intro__wind" density={0.128} speed={1} />}
             <IntroPlanet dive={step !== "intro"} />
 
+            <div className="intro__cosmos" aria-hidden>
+              <span className="intro__nebula" />
+              <span className="intro__mini intro__mini--ringed"><i /></span>
+              <span className="intro__mini intro__mini--moon" />
+              {meteors.map((m) => (
+                <span
+                  key={m.id}
+                  className="intro__meteor"
+                  style={{ top: `${m.top}%`, left: `${m.left}%`, "--len": `${m.len}px`, animationDuration: `${m.dur}s`, animationDelay: `${m.delay}s` } as CSSProperties}
+                />
+              ))}
+            </div>
+
             <div className="intro__stars" aria-hidden>
               {stars.map((s) => (
                 <span
@@ -411,7 +439,7 @@ export default function Intro() {
 
             <div className="intro__center">
               <motion.p className="intro__eyebrow" {...fadeUp} transition={{ duration: 0.6, delay: 0.2 }}>Welcome to</motion.p>
-              <motion.h1 className="intro__title brandmark" {...fadeUp} transition={{ duration: 0.7, delay: 0.3 }}>{site.brand}</motion.h1>
+              <div className="intro__title"><IntroTitle text={site.brand} /></div>
               <motion.div {...fadeUp} transition={{ duration: 0.6, delay: 0.5 }}>
                 <button className="intro__explore" onClick={() => setStep("card")}>Explore</button>
               </motion.div>

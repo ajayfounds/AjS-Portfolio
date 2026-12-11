@@ -236,7 +236,9 @@ export default function Buddy() {
     };
 
     // cards / boxes that act as walkable surfaces
-    const SURF_SEL = ".card, .gcard, .log, .community, .sidebar__explore, .vgal__guestbook";
+    const SURF_SEL = ".card, .gcard, .log, .community, .sidebar__explore, .vgal__guestbook, .wswitch--dock.is-shown";
+    // the floating My Work switch: the pet climbs onto it instead of walking through it
+    const isDock = (el: Element | null) => !!el && el.classList.contains("wswitch--dock");
     let surfaces: Element[] = [];
     const refreshSurfaces = () => { surfaces = Array.from(document.querySelectorAll(SURF_SEL)); };
     refreshSurfaces();
@@ -281,10 +283,15 @@ export default function Buddy() {
         if (s.grounded) {
           if (s.supportEl) {
             const r = s.supportEl.getBoundingClientRect();
-            const ok = r.width > 30 && r.bottom > 0 && r.top < H && cx() > r.left + 2 && cx() < r.right - 2;
+            const gone = isDock(s.supportEl) && !s.supportEl.classList.contains("is-shown");
+            const ok = !gone && r.width > 30 && r.bottom > 0 && r.top < H && cx() > r.left + 2 && cx() < r.right - 2;
             if (ok) { s.y = r.top - PET_H; s.vy = 0; } else { s.grounded = false; s.supportEl = null; }
           } else {
-            s.y = groundFeet - PET_H; s.vy = 0; // ground
+            // walking along the ground into the floating switch: step up onto it
+            const dock = plats.find((p) => isDock(p.el) && p.el.classList.contains("is-shown") && cx() > p.l - 4 && cx() < p.r + 4);
+            if (dock) { s.y = dock.top - PET_H; s.supportEl = dock.el; }
+            else s.y = groundFeet - PET_H; // ground
+            s.vy = 0;
           }
         }
 

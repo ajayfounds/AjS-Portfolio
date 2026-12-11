@@ -21,7 +21,7 @@ const TOC: Toc[] = [
   { id: "s-strategy", num: "05", label: "Strategy" },
   { id: "s-wireframes", num: "06", label: "Wireframes" },
   { id: "s-designsystem", num: "07", label: "Design System" },
-  { id: "s-designs", num: "08", label: "Designs" },
+  { id: "s-designs", num: "08", label: "Designs", star: true },
   { id: "s-impact", num: "09", label: "Impact" }
 ];
 

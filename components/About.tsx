@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Reveal from "./Reveal";
 import Logo from "./Logo";
+import PhotoBurst from "./PhotoBurst";
 import {
   aboutIntro,
   communities,
@@ -115,116 +116,6 @@ function FaveDeck() {
   );
 }
 
-// "Things I do for fun" — full-width 3D photo ring; page scroll spins it,
-// drag to rotate, slow idle spin (reference: rotating panel carousel)
-function FunStack() {
-  const stageRef = useRef<HTMLDivElement>(null);
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const s = useRef({ angle: 0, vel: 0, lastY: 0, down: false, startX: 0, startAngle: 0, moved: false }).current;
-
-  const n = funStack.length;
-
-  useEffect(() => {
-    const stage = stageRef.current;
-    const wrap = wrapRef.current;
-    if (!stage || !wrap) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const step = 360 / n;
-    let raf = 0;
-    let last = performance.now();
-    let radius = 0;
-
-    const layout = () => {
-      const card = stage.children[0] as HTMLElement | undefined;
-      const w = card?.offsetWidth ?? 300;
-      // ring radius from card width so panels sit edge-to-edge with a little air
-      radius = Math.round((w / 2) / Math.tan(Math.PI / n) * 1.18);
-      for (let i = 0; i < stage.children.length; i++) {
-        (stage.children[i] as HTMLElement).style.transform =
-          `rotateY(${i * step}deg) translateZ(${radius}px)`;
-      }
-    };
-    layout();
-    window.addEventListener("resize", layout);
-
-    s.lastY = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      // page scroll spins the ring (only meaningful while section is near viewport)
-      const r = wrap.getBoundingClientRect();
-      if (r.bottom > -200 && r.top < window.innerHeight + 200) {
-        s.vel += (y - s.lastY) * 0.02;
-      }
-      s.lastY = y;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-
-    const tick = (now: number) => {
-      const dt = Math.min(40, now - last) / 1000;
-      last = now;
-      if (!s.down) {
-        if (!reduce) s.angle += 4.5 * dt; // idle spin
-        s.angle += s.vel;
-        s.vel *= 0.92; // momentum decay
-      }
-      stage.style.transform = `rotateY(${s.angle.toFixed(3)}deg)`;
-      // dim/fade panels that face away
-      for (let i = 0; i < stage.children.length; i++) {
-        const el = stage.children[i] as HTMLElement;
-        const world = ((i * step + s.angle) % 360 + 360) % 360;
-        const facing = Math.cos((world * Math.PI) / 180); // 1 = front, -1 = back
-        el.style.setProperty("--dim", (0.55 + 0.45 * Math.max(0, facing)).toFixed(3));
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", layout);
-      window.removeEventListener("scroll", onScroll);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const onDown = (e: React.PointerEvent) => {
-    s.down = true; s.moved = false;
-    s.startX = e.clientX; s.startAngle = s.angle; s.vel = 0;
-    wrapRef.current?.setPointerCapture?.(e.pointerId);
-  };
-  const onMove = (e: React.PointerEvent) => {
-    if (!s.down) return;
-    const dx = e.clientX - s.startX;
-    if (Math.abs(dx) > 4) s.moved = true;
-    const prev = s.angle;
-    s.angle = s.startAngle + dx * 0.25;
-    s.vel = (s.angle - prev) * 0.6;
-  };
-  const onUp = (e: React.PointerEvent) => {
-    s.down = false;
-    try { wrapRef.current?.releasePointerCapture?.(e.pointerId); } catch {}
-  };
-
-  return (
-    <div
-      className="funring"
-      ref={wrapRef}
-      onPointerDown={onDown}
-      onPointerMove={onMove}
-      onPointerUp={onUp}
-      onPointerCancel={onUp}
-    >
-      <div className="funring__stage" ref={stageRef}>
-        {funStack.map((p) => (
-          <figure key={p.src} className="funring__card">
-            <img src={p.src} alt={p.alt} loading="lazy" draggable={false} />
-          </figure>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 // Line-icon glyphs for the journey quote tabs (Iconify-style outline set)
 function TabIcon({ k }: { k: "idea" | "star" | "flame" | "search" }) {
   const s = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
@@ -329,7 +220,8 @@ function Journey() {
                 className={`journey__tab${i === quote ? " is-active" : ""}`}
                 onClick={() => setQuote(i)}
               >
-                <TabIcon k={q.iconKey} />
+                {i === quote && <motion.span layoutId="journey-thumb" className="journey__thumb" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+                <span className="journey__tabIcon"><TabIcon k={q.iconKey} /></span>
               </button>
             ))}
           </div>
@@ -377,7 +269,7 @@ export default function About() {
       {/* Things I do for fun — photo ring on top, heading + blurb beneath */}
       <section className="about__block about__block--center">
         <Reveal>
-          <FunStack />
+          <PhotoBurst photos={funStack} />
         </Reveal>
         <Reveal delay={0.05}>
           <h2 className="about__display">Things I do for fun</h2>

@@ -47,10 +47,18 @@ export const outbound: Outbound[] = [
 ];
 
 export const latestLog = {
-  date: "Oct 22, 2026",
+  date: "Nov 8, 2026",
   // bracketed names become styled inline links in LatestLog.tsx
   text: "Currently deep in a Blinkit feature case study... dissecting the edge cases most designers skip over: promo code conflicts when multiple offers stack or cancel each other out, and substitution logic when items go out of stock mid-order. The focus is on designing recovery flows that feel considered, not bolted on."
 };
+
+// The three headings in My Work, in the order they appear
+export type WorkGroup = "product" | "thinking" | "build";
+export const workGroups: { key: WorkGroup; title: string }[] = [
+  { key: "product", title: "Product" },
+  { key: "thinking", title: "Product thinking" },
+  { key: "build", title: "Web and AI build" }
+];
 
 export type Project = {
   num: string;
@@ -63,7 +71,10 @@ export type Project = {
   live?: boolean;    // has a live, interactive experience — shows an "Experience LIVE" badge
   locked?: boolean;  // still in progress — render view-only, not clickable
   hidden?: boolean;  // archived — kept in data but not rendered in the Work grid
+  group?: WorkGroup; // which heading the card sits under in My Work
+  rank?: number;     // position inside its group; lower first, unranked keep data order
   img: string;
+  imgRatio?: string; // card thumbnail shown at its own proportions, never cropped
   desc: string;
   role: string;
   team: string;
@@ -73,6 +84,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     num: "01",
+    group: "product",
     name: "Wanderly",
     cat: "Travel & Tourism Planner",
     tags: ["UX/UI", "Product"],
@@ -80,13 +92,14 @@ export const projects: Project[] = [
     href: "https://www.behance.net/gallery/247912507/Wanderly",
     caseHref: "/work/wanderly",
     img: "/me/thumbnail_wanderly.gif",
-    desc: "An end-to-end travel planning app that turns scattered research into a single itinerary ... from discovery to day-by-day planning.",
+    desc: "An AI travel planner that turns scattered research into **one day-by-day itinerary**, from the first idea to the last stop, designed end to end for **iOS and Android**.",
     role: "Product Designer",
     team: "Solo",
     timeframe: "2025"
   },
   {
     num: "02",
+    group: "product",
     name: "CredCare",
     cat: "FinTech Credit Recovery",
     tags: ["Product", "UX/UI"],
@@ -94,29 +107,34 @@ export const projects: Project[] = [
     href: "https://www.behance.net/gallery/246375825/Credcare-FinTech-Credit-Recovery-App",
     caseHref: "/work/credcare",
     live: true,
-    img: "/me/thumbnail_credcare.mp4",
-    desc: "A credit-recovery experience designed to make a stressful financial moment feel guided rather than punitive.",
+    img: "/me/card_credcare.png",
+    imgRatio: "1508 / 1043",
+    desc: "Built for people who hide their credit app on **page 3** of their phone. Shaped by **5+ interviews**: every score arrives with its reason and **one payment** to make today. Live prototype.",
     role: "Product Designer",
     team: "Solo",
     timeframe: "2025"
   },
   {
     num: "03",
+    group: "thinking",
+    rank: 4,
     name: "Payment Limbo",
     cat: "UPI Failure & Anxiety Recovery",
-    tags: ["Product", "Research"],
+    tags: ["Product thinking", "Research"],
     status: "Case study",
     href: "https://www.behance.net/gallery/245200333/UPI-Failure-Recovery-System",
     caseHref: "/work/upi-failure-recovery",
     live: true,
-    img: "/me/thumbnail_paymentlimbo.webp",
-    desc: "A recovery system for the in-between moment when a UPI payment fails ... designed around the anxiety of not knowing where your money went.",
+    img: "/me/card_paymentlimbo.png",
+    imgRatio: "1508 / 1043",
+    desc: "UPI moves **24 billion+** payments a month, and when one hangs people pay twice. **11 screens** that say what's happening while the bank stays silent, designed and prototyped in **7 days**.",
     role: "Product Designer, Researcher",
     team: "Solo",
     timeframe: "2026"
   },
   {
     num: "04",
+    group: "build",
     name: "MONALISA",
     cat: "Fashion Ecommerce",
     tags: ["UX/UI", "Web"],
@@ -124,9 +142,9 @@ export const projects: Project[] = [
     href: "/work/monalisa",
     caseHref: "/work/monalisa",
     img: "/me/thumbnail_monalisa.webp",
-    desc: "A 15-screen fashion ecommerce experience ... from a product-first home page to a product page with AI-summarised reviews, cart, checkout and confirmation, built as one consistent store.",
+    desc: "A full fashion storefront in **15 screens**, from the home page to the order confirmation, built so trust shows on every page and buying feels like the obvious next step.",
     role: "UI/UX Designer",
-    team: "Solo",
+    team: "Duo",
     timeframe: "2026"
   },
   // Archived — restore by removing `hidden: true`
@@ -148,62 +166,88 @@ export const projects: Project[] = [
   // Real Estate Dashboard — KoRnt.prm case study
   {
     num: "05",
+    group: "build",
     name: "Real Estate Dashboard",
     cat: "PropTech · Cairo",
-    tags: ["Product", "Dashboard"],
+    tags: ["Product", "Dashboard", "UX/UI"],
     status: "Case study",
     href: "/work/real-estate",
     caseHref: "/work/real-estate",
     img: "/me/thumbnail_realestate.webp",
-    desc: "KoRnt.prm, a workspace and brand for Cairo property teams ... one screen that tells an agent what's next, who's waiting and what money is on the line.",
+    desc: "Product and brand for a Cairo brokerage running deals on WhatsApp and spreadsheets. A dashboard that answers **3 questions in 5 seconds**, designed solo in **4 weeks** for desktop, tablet, phone and watch.",
     role: "Product Designer",
-    team: "Solo",
+    team: "Duo",
     timeframe: "2026"
   },
   // Cars24 Sell Car — independent concept
   {
     num: "06",
+    group: "thinking",
+    rank: 1,
     name: "Cars24 Sell Car",
     cat: "Automotive · Independent concept",
-    tags: ["Product", "UX/UI"],
+    tags: ["Product thinking", "Research"],
     status: "Case study",
     href: "/work/cars24",
     caseHref: "/work/cars24",
-    img: "/me/thumbnail_cars24.png",
-    desc: "An estimate sellers can plan around ... variant and condition checked on the phone before booking, so the surprise doesn't wait for the doorstep.",
-    role: "Product Designer",
+    img: "/me/card_cars24.png",
+    imgRatio: "1778 / 1200",
+    desc: "**4 in 10** sellers get a final offer below the online price. **6 condition questions** and a visible variant now come before booking, so a **15–20%** variant price swing surfaces on the phone, not at the doorstep.",
+    role: "Product Designer, Researcher",
     team: "Solo",
     timeframe: "2026"
   },
   // IRCTC Refund Clarity — independent concept
   {
     num: "07",
+    group: "thinking",
+    rank: 3,
     name: "IRCTC Refund Clarity",
     cat: "Rail · Independent concept",
-    tags: ["Product", "Research"],
+    tags: ["Product thinking", "Research"],
     status: "Case study",
     href: "/work/refund-clarity",
     caseHref: "/work/refund-clarity",
-    img: "/me/thumbnail_irctc.png",
-    desc: "A late train still means filing a TDR ... on a late ticket, cancelling becomes the claim, so three decisions become one tap.",
-    role: "Product Designer",
+    img: "/me/card_irctc.png",
+    imgRatio: "1685 / 1200",
+    desc: "A late train still means a **17-reason** form and a deadline that moves. On a late ticket, **3 decisions become 1 tap**, in a system that sells **53 crore** tickets a year.",
+    role: "Product Designer, Researcher",
     team: "Solo",
     timeframe: "2026"
   },
   // The Cartographer — a playable 3D browser game, built with Claude
   {
     num: "08",
+    group: "build",
     name: "The Cartographer",
     cat: "3D browser game · Built with AI",
-    tags: ["AI build", "Game"],
+    tags: ["AI builder", "Game", "AI direction"],
     status: "Shipped",
     href: "https://theoldtales.vercel.app",
     caseHref: "/work/cartographer",
     live: true,
     img: "/me/thumbnail_cartographer.webp",
-    desc: "A third-person exploration puzzle game you can play in the browser ... I directed it and set the look, Claude wrote it in Three.js.",
+    desc: "A playable 3D browser game: **5 zones**, **5 puzzles** and **19 landmarks** on a map that fills in as you explore. I directed it and drew the look; Claude wrote it in Three.js.",
     role: "Director, AI builder",
     team: "Me + Claude",
+    timeframe: "2026"
+  },
+  // PhonePe AutoPay — independent concept
+  {
+    num: "09",
+    group: "thinking",
+    rank: 2,
+    name: "PhonePe AutoPay",
+    cat: "Fintech · Independent concept",
+    tags: ["Product thinking", "Research"],
+    status: "Case study",
+    href: "/work/autopay",
+    caseHref: "/work/autopay",
+    img: "/me/card_autopay.jpg",
+    imgRatio: "612 / 408",
+    desc: "A **₹1 trial** turned into **₹699** the same day, and stopping the AutoPay still left the plan running. **7 screens** that show what you agreed to and what stopping actually stops.",
+    role: "Product Designer",
+    team: "Solo",
     timeframe: "2026"
   },
   // Archived — restore by removing `hidden: true` (same pattern as Sage below)
@@ -524,15 +568,16 @@ export const favorites: { label: string; items: Fave[]; square?: boolean }[] = [
 ];
 
 /* "Things I do for fun" — fanned photo deck */
-export type FunPhoto = { src: string; alt: string };
+export type FunPhoto = { src: string; alt: string; w: number; h: number; main?: boolean };
 
 export const funStack: FunPhoto[] = [
-  { src: "/me/polaroid.jpg", alt: "Polaroid" },
-  { src: "/me/neon.jpg", alt: "Neon night" },
-  { src: "/me/anime.jpg", alt: "Out and about" },
-  { src: "/me/redshot.jpg", alt: "On set" },
-  { src: "/me/community-selfie.jpg", alt: "With the crew" },
-  { src: "/me/conf.jpg", alt: "On stage" }
+  // the main card; the rest fan out around it
+  { src: "/me/redshot.jpg", alt: "Ajay, mirror selfie against a red wall", w: 1600, h: 1600, main: true },
+  { src: "/me/polaroid.jpg", alt: "Polaroid", w: 1139, h: 1424 },
+  { src: "/me/neon.jpg", alt: "Neon night", w: 718, h: 1280 },
+  { src: "/me/anime.jpg", alt: "Out and about", w: 1030, h: 1280 },
+  { src: "/me/community-selfie.jpg", alt: "With the crew", w: 1280, h: 960 },
+  { src: "/me/conf.jpg", alt: "On stage", w: 1969, h: 2992 }
 ];
 
 export const funBlurb =

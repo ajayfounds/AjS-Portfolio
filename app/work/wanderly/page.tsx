@@ -21,11 +21,11 @@ const SECTIONS: (Toc & { files: string[] })[] = [
   { id: "s-empathize", num: "04", label: "Empathize", files: ["sec-empathize-1", "sec-empathize-2"] },
   { id: "s-define", num: "05", label: "Define", files: ["sec-define"] },
   { id: "s-ideation", num: "06", label: "Ideation", files: ["sec-ideation"] },
-  { id: "s-design", num: "07", label: "Design", files: ["sec-design-1", "sec-design-2"] },
+  { id: "s-design", num: "07", label: "Design", star: true, files: ["sec-design-1", "sec-design-2"] },
   { id: "s-business", num: "08", label: "Business", files: ["sec-business"] }
 ];
 
-const TOC: Toc[] = SECTIONS.map(({ id, num, label }) => ({ id, num, label }));
+const TOC: Toc[] = SECTIONS.map(({ id, num, label, star }) => ({ id, num, label, star }));
 
 export default function WanderlyCaseStudy() {
   return (

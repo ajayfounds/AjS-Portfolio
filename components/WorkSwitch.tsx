@@ -1,0 +1,108 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import { useLenis } from "lenis/react";
+
+type Group = { key: string; label: string };
+
+// Jump between the three groups inside My Work. One copy sits beside the
+// heading; a second one docks at the bottom of the screen once the first has
+// scrolled away, and only while My Work is on screen (it is sticky inside the
+// section, so it leaves with it).
+export default function WorkSwitch({ groups, dock = false }: { groups: Group[]; dock?: boolean }) {
+  const [active, setActive] = useState(groups[0]?.key);
+  const [docked, setDocked] = useState(false);
+  const inlineRef = useRef<HTMLElement>(null);
+  const lenis = useLenis();
+
+  // which group is under the middle of the screen (checked on scroll, once a frame)
+  useEffect(() => {
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const mid = window.innerHeight * 0.45;
+      let found = groups[0]?.key;
+      for (const g of groups) {
+        const el = document.getElementById(`work-${g.key}`);
+        if (el && el.getBoundingClientRect().top <= mid) found = g.key;
+      }
+      setActive(found);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(check); };
+    check();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [groups]);
+
+  // the heading row reserves exactly the Resume button's width on the right,
+  // so the gaps either side of the switch come out equal
+  useEffect(() => {
+    if (dock) return;
+    const btn = document.querySelector<HTMLElement>(".work__resume");
+    const head = inlineRef.current?.closest<HTMLElement>(".work__head");
+    if (!btn || !head) return;
+    const set = () => head.style.setProperty("--resume-w", `${Math.ceil(btn.getBoundingClientRect().width)}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(btn);
+    return () => ro.disconnect();
+  }, [dock]);
+
+  // the dock shows once the inline switch has scrolled up out of view
+  useEffect(() => {
+    if (!dock) return;
+    const el = document.querySelector<HTMLElement>(".wswitch--inline");
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setDocked(!e.isIntersecting && e.boundingClientRect.top < 0));
+    io.observe(el);
+    return () => io.disconnect();
+  }, [dock]);
+
+  const go = (key: string) => {
+    const el = document.getElementById(`work-${key}`);
+    if (!el) return;
+    setActive(key);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (lenis) lenis.scrollTo(el, { offset: -28, duration: reduce ? 0 : 1.1, immediate: reduce });
+    else el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  };
+
+  const pills = (id: string) =>
+    groups.map((g) => {
+      const on = active === g.key;
+      return (
+        <button
+          key={g.key}
+          type="button"
+          className={`wswitch__btn${on ? " is-on" : ""}`}
+          aria-current={on ? "true" : undefined}
+          tabIndex={dock && !docked ? -1 : undefined}
+          onClick={() => go(g.key)}
+        >
+          {on && <motion.span layoutId={`wswitch-${id}`} className="wswitch__thumb" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+          <span className="wswitch__label">{g.label}</span>
+        </button>
+      );
+    });
+
+  if (!dock) {
+    return (
+      <nav ref={inlineRef} className="wswitch wswitch--inline" aria-label="Jump to a group of work">
+        {pills("inline")}
+      </nav>
+    );
+  }
+  return (
+    <div className="wswitch-dock" aria-hidden={!docked}>
+      <nav className={`wswitch wswitch--dock${docked ? " is-shown" : ""}`} aria-label="Jump to a group of work, floating">
+        {pills("dock")}
+      </nav>
+    </div>
+  );
+}

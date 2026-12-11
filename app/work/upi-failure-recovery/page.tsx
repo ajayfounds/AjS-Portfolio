@@ -18,8 +18,8 @@ const TOC: Toc[] = [
   { id: "s-problem", num: "02", label: "The Problem" },
   { id: "s-users", num: "03", label: "Users" },
   { id: "s-system", num: "04", label: "System reality" },
-  { id: "s-decisions", num: "05", label: "Decision thinking" },
-  { id: "s-designs", num: "06", label: "Designs" },
+  { id: "s-decisions", num: "05", label: "Decision thinking", star: true },
+  { id: "s-designs", num: "06", label: "Designs", star: true },
   { id: "s-impact", num: "07", label: "Impact" },
   { id: "s-reflection", num: "08", label: "Reflection" }
 ];

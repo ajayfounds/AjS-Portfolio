@@ -3,8 +3,16 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 import Reveal from "./Reveal";
-import { projects, site } from "@/lib/data";
+import { projects, site, workGroups } from "@/lib/data";
 import { CASE_HEROES, warm } from "@/lib/media";
+import WorkSwitch from "./WorkSwitch";
+
+// card copy marks its numbers with **double stars**; they render in bold
+function Rich({ text }: { text: string }) {
+  return <>{text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))}</>;
+}
+
+const SWITCH_GROUPS = workGroups.map((g) => ({ key: g.key, label: g.key === "build" ? "Web and AI" : g.title }));
 
 // Card loops start downloading on first paint (they sit under the intro), with the
 // box sized from the file's real dimensions so nothing jumps when it arrives.
@@ -30,23 +38,23 @@ function CardVideo({ src, label }: { src: string; label: string }) {
 const ROW = 4;
 
 export default function Work() {
-  const gridRef = useRef<HTMLUListElement>(null);
+  const workRef = useRef<HTMLElement>(null);
 
   // Masonry: each column packs independently instead of every card in a row
   // being forced to the tallest one's height. Cards keep their natural height
   // and a card expanding on hover only pushes the cards below it in its own
   // column — which is how the reference grid behaves.
   useEffect(() => {
-    const grid = gridRef.current;
-    if (!grid) return;
+    const root = workRef.current;
+    if (!root) return;
+    // one masonry grid per heading (Product, Product thinking, Web and AI build)
+    const grids = Array.from(root.querySelectorAll<HTMLUListElement>(".work__grid"));
+    if (!grids.length) return;
 
-    const singleColumn = () =>
-      getComputedStyle(grid).gridTemplateColumns.split(" ").length < 2;
-
-    const layout = () => {
+    const layoutGrid = (grid: HTMLUListElement) => {
       const cards = Array.from(grid.children) as HTMLElement[];
       // one column (mobile) → let normal flow handle it
-      if (singleColumn()) {
+      if (getComputedStyle(grid).gridTemplateColumns.split(" ").length < 2) {
         cards.forEach((c) => (c.style.gridRowEnd = ""));
         return;
       }
@@ -59,14 +67,17 @@ export default function Work() {
         card.style.gridRowEnd = `span ${Math.max(1, Math.ceil(outer / ROW))}`;
       }
     };
+    const layout = () => grids.forEach(layoutGrid);
 
     layout();
 
     // cards change height when hovered (the meta panel expands) and when images
     // finish loading, so track both rather than measuring once
     const ro = new ResizeObserver(layout);
-    Array.from(grid.children).forEach((c) => ro.observe(c));
-    ro.observe(grid);
+    grids.forEach((grid) => {
+      Array.from(grid.children).forEach((c) => ro.observe(c));
+      ro.observe(grid);
+    });
     window.addEventListener("resize", layout);
     return () => {
       ro.disconnect();
@@ -89,7 +100,7 @@ export default function Work() {
   const leave = () => document.body.classList.remove("pill-cursor");
 
   return (
-    <section className="work" id="work" onMouseMove={onMove}>
+    <section className="work" id="work" ref={workRef} onMouseMove={onMove}>
       {/* sticky rail: the Resume button rides along while the work scrolls */}
       <div className="work__resume-rail">
         <a className="work__resume" href={site.resume} target="_blank" rel="noopener noreferrer">
@@ -99,12 +110,25 @@ export default function Work() {
           </span>
         </a>
       </div>
-      <Reveal className="section-head section-head--with-aside">
+      <Reveal className="section-head section-head--with-aside work__head">
         <h2 className="section-head__title">My Work</h2>
+        <WorkSwitch groups={SWITCH_GROUPS} />
       </Reveal>
 
-      <ul className="work__grid" ref={gridRef}>
-        {projects.filter((p) => !p.hidden).map((p, i) => {
+      {workGroups.map((group) => {
+        const items = projects
+          .filter((p) => !p.hidden && p.group === group.key)
+          .map((p, n) => ({ p, n }))
+          .sort((a, b) => (a.p.rank ?? 1000 + a.n) - (b.p.rank ?? 1000 + b.n))
+          .map(({ p }) => p);
+        if (!items.length) return null;
+        return (
+      <div className="work__group" key={group.key} id={`work-${group.key}`}>
+      <h3 className="work__group-title">{group.title}</h3>
+      <ul className="work__grid">
+        {items.map((p) => {
+          // running position across every group, for load priority and the reveal stagger
+          const i = projects.filter((q) => !q.hidden).indexOf(p);
           // locked projects (still in progress) render as a plain, non-clickable card
           const Tag = (p.locked ? "div" : "a") as "div" | "a";
           const linkProps = p.locked
@@ -135,7 +159,7 @@ export default function Work() {
                 {p.locked && <span className="card__locked">In progress</span>}
               </div>
 
-              <div className="card__media">
+              <div className="card__media" style={p.imgRatio ? { aspectRatio: p.imgRatio } : undefined}>
                 {/\.(mp4|webm|mov)$/i.test(p.img) ? (
                   <CardVideo src={p.img} label={p.name} />
                 ) : (
@@ -152,7 +176,7 @@ export default function Work() {
                 </div>
               </div>
 
-              <p className="card__desc">{p.desc}</p>
+              <p className="card__desc"><Rich text={p.desc} /></p>
 
               {/* revealed on hover */}
               <div className="card__reveal">
@@ -179,6 +203,11 @@ export default function Work() {
           );
         })}
       </ul>
+      </div>
+        );
+      })}
+
+      <WorkSwitch groups={SWITCH_GROUPS} dock />
 
       {/* cursor-following pill — visibility driven by the body.pill-cursor class (set on card enter/leave) */}
       <motion.div className="work__cursor" style={{ x: px, y: py, translateX: "-50%", translateY: "-50%" }} aria-hidden>

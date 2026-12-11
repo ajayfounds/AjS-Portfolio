@@ -19,10 +19,12 @@ const TOC: Toc[] = [
 ];
 
 const mine = [
-  "The idea and the brief for a short exploration puzzle game",
-  "The look: my concept and key-art sheets set the palette, the character and the UI",
-  "The repo and the deploy, on GitHub and Vercel",
-  "Playing each build and steering the next pass"
+  "Wrote the brief: a short third-person exploration game where the map starts blank and fills in as you explore, five zones, five puzzles, and a story to carry it (the last cartographer of his order is too ill to walk, so you chart the blank region for him)",
+  "Split the build into three passes so each had one job: every zone playable on placeholder art first, then the map, journal, achievements, settings and saves, then the look",
+  "Drew the look myself: concept and key-art sheets for the palette, the character and the UI. They were 2D, so instead of importing them I had Claude restyle the generated world to match, and my key art became the title screen",
+  "Planned for my own character model from day one: the first pass left a slot for a Blender character to drop in later",
+  "Played every build start to finish and turned what felt off into the brief for the next pass",
+  "Owned the repo and the deploy: GitHub for the code, Vercel for the live link"
 ];
 
 const claudes = [

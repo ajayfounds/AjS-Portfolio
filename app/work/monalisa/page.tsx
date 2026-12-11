@@ -18,7 +18,7 @@ const anchorFor = (file: string) => `s-designs-${file}`;
 
 const TOC: Toc[] = [
   { id: "s-overview", num: "01", label: "Overview" },
-  { id: "s-designs", num: "02", label: "Designs" },
+  { id: "s-designs", num: "02", label: "Designs", star: true },
   // shopping flow (7)
   { id: anchorFor("home"),           num: "2.1", label: "Home", sub: true },
   { id: anchorFor("collection"),     num: "2.2", label: "Shop / Collection", sub: true },
