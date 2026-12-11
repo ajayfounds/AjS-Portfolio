@@ -31,22 +31,21 @@ const Icons = {
   )
 };
 
-type Item = { key: keyof typeof Icons; label: string; href?: string; current?: boolean };
+type Item = { key: keyof typeof Icons; label: string; name: string; href?: string; current?: boolean };
 
 // Bottom of the arc to the top, same order the fan opens in.
 const ITEMS: Item[] = [
-  { key: "work", label: "My Work", href: "/", current: true },
-  { key: "about", label: "About me", href: "/about" },
-  { key: "experience", label: "Experience", href: "/experience" },
-  { key: "skills", label: "Skills", href: "/skills" },
-  { key: "contact", label: "Contact me" }
+  { key: "about", label: "About me", name: "About", href: "/about" },
+  { key: "experience", label: "Experience", name: "Experience", href: "/experience" },
+  { key: "skills", label: "Skills", name: "Skills", href: "/skills" },
+  { key: "contact", label: "Contact me", name: "Connect" }
 ];
 
 // quarter circle from due-left (180°) to due-up (90°), anchored on the trigger's centre
-const ANGLES = [180, 157.5, 135, 112.5, 90];
+const ANGLES = [180, 150, 120, 90];
 // on phones the dock sits top-right (the menu button takes the bottom corner),
 // so the same quarter circle opens downward instead: due-left to due-down
-const ANGLES_TOP = [180, 202.5, 225, 247.5, 270];
+const ANGLES_TOP = [180, 210, 240, 270];
 
 function useTop() {
   const [top, setTop] = useState(false);
@@ -128,7 +127,7 @@ export default function ProjectDock() {
               return (
                 <motion.div
                   key={it.key}
-                  className="pdock__slot"
+                  className={`pdock__slot${i === ITEMS.length - 1 ? " is-end" : ""}`}
                   initial={{ x: 0, y: 0, scale: 0.4, opacity: 0, rotateY: -160, rotateX: 40 }}
                   animate={{
                     x, y, scale: 1, opacity: 1, rotateY: 0, rotateX: 0,
@@ -139,6 +138,7 @@ export default function ProjectDock() {
                     transition: { duration: 0.28, ease: EASE, delay: (ITEMS.length - 1 - i) * 0.03 }
                   }}
                 >
+                  <span className="pdock__name" aria-hidden>{it.name}</span>
                   {it.href ? (
                     <Link
                       href={it.href}

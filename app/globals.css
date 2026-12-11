@@ -5549,3 +5549,17 @@ body.pill-cursor .cursor { opacity: 0; }
   .cs-burger.is-open .cs-burger__box span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
   .cs-menu { bottom: calc(max(20px, calc(env(safe-area-inset-bottom) + 16px)) + 48px + 10px); }
 }
+
+/* each shortcut in the page dock carries its name, to the left of the button */
+.pdock__name {
+  position: absolute; right: calc(100% + 10px); top: 50%; translate: 0 -50%;
+  white-space: nowrap; pointer-events: none;
+  font: 500 .9375rem/1 var(--font-inter), system-ui, sans-serif; letter-spacing: 0;
+  color: #f7f5f0; text-shadow: 0 1px 2px rgba(0, 0, 0, .55), 0 0 14px rgba(0, 0, 0, .45);
+}
+/* the last shortcut sits in line with the trigger, so its name goes above it
+   (desktop, fan opens upward) or below it (phones, fan opens downward) */
+.pdock__slot.is-end .pdock__name { right: auto; left: 50%; top: auto; bottom: calc(100% + 8px); translate: -50% 0; }
+@media (max-width: 900px) {
+  .pdock__slot.is-end .pdock__name { bottom: auto; top: calc(100% + 8px); }
+}
