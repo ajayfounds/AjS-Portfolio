@@ -5493,3 +5493,9 @@ body.pill-cursor .cursor { opacity: 0; }
 /* AutoPay "before": the supplied screen, shown as an image at its own proportions */
 .ap .ap-before-img { margin: 0; }
 .ap .ap-before-img img { display: block; width: 100%; height: auto; aspect-ratio: 340 / 651; object-fit: contain; }
+
+/* group headings in My Work: centred, bold, capitals, underlined (tracking kept tight) */
+.work__group-title {
+  text-align: center; font-weight: 600; text-transform: uppercase; letter-spacing: .02em;
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em;
+}
