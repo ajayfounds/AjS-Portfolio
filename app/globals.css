@@ -5503,3 +5503,39 @@ body.pill-cursor .cursor { opacity: 0; }
 /* My Work title and Resume sit on one centre line; clear air before the switch */
 .work__head .section-head__title { line-height: var(--resume-h, 1.05); }
 @media (max-width: 760px) { .section-head--with-aside.work__head { row-gap: 20px; } }
+
+/* ---- phones: the menu button and the page dock swap corners ----
+   dock top-right (fans downward), contents menu bottom-right (opens upward),
+   and the menu button gets the dock's raised, 3D finish */
+@media (max-width: 900px) {
+  .pdock { bottom: auto; top: max(.5rem, calc(env(safe-area-inset-top) + .5rem)); right: var(--pad); width: 48px; height: 48px; }
+  .pdock__trigger { width: 48px; height: 48px; }
+  .pdock__trigger svg { width: 20px; height: 20px; }
+  .pdock__scrim {
+    background: radial-gradient(circle at calc(100% - 40px) 40px,
+      rgba(16, 15, 12, .9) 0, rgba(16, 15, 12, .82) 220px, rgba(16, 15, 12, .55) 360px, rgba(16, 15, 12, .2) 500px, rgba(16, 15, 12, 0) 620px);
+  }
+  .cs-burger {
+    top: auto; right: max(20px, calc(env(safe-area-inset-right) + 16px));
+    bottom: max(20px, calc(env(safe-area-inset-bottom) + 16px));
+    width: 56px; height: 56px; z-index: 78;
+    background: radial-gradient(120% 120% at 30% 18%, #ffffff 0%, #f5f3ef 42%, #dcd8cf 100%);
+    border: 1px solid rgba(255, 255, 255, .7);
+    box-shadow:
+      inset 0 2px 1px rgba(255, 255, 255, .95),
+      inset 0 -5px 10px rgba(36, 30, 20, .14),
+      0 2px 4px rgba(0, 0, 0, .18),
+      0 14px 26px -10px rgba(0, 0, 0, .55);
+  }
+  .cs-burger:active { scale: .94; }
+  .cs-burger__box { width: 20px; gap: 5px; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .95)) drop-shadow(0 -1px 0 rgba(0, 0, 0, .22)); }
+  .cs-burger__box span { height: 2px; }
+  .cs-burger.is-open .cs-burger__box span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .cs-burger.is-open .cs-burger__box span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .cs-menu {
+    top: auto; right: var(--pad);
+    bottom: calc(max(20px, calc(env(safe-area-inset-bottom) + 16px)) + 56px + 10px);
+    max-height: calc(100dvh - 56px - 20px - 10px - 4.5rem);
+    transform-origin: bottom right;
+  }
+}

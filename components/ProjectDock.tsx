@@ -44,6 +44,21 @@ const ITEMS: Item[] = [
 
 // quarter circle from due-left (180°) to due-up (90°), anchored on the trigger's centre
 const ANGLES = [180, 157.5, 135, 112.5, 90];
+// on phones the dock sits top-right (the menu button takes the bottom corner),
+// so the same quarter circle opens downward instead: due-left to due-down
+const ANGLES_TOP = [180, 202.5, 225, 247.5, 270];
+
+function useTop() {
+  const [top, setTop] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 900px)");
+    const set = () => setTop(mq.matches);
+    set();
+    mq.addEventListener("change", set);
+    return () => mq.removeEventListener("change", set);
+  }, []);
+  return top;
+}
 
 function useRadius() {
   const [r, setR] = useState(156);
@@ -62,6 +77,7 @@ export default function ProjectDock() {
   const pathname = usePathname();
   const trigger = useRef<HTMLButtonElement>(null);
   const R = useRadius();
+  const top = useTop();
 
   useEffect(() => { setOpen(false); }, [pathname]);
 
@@ -101,7 +117,7 @@ export default function ProjectDock() {
         <AnimatePresence>
           {open &&
             ITEMS.map((it, i) => {
-              const a = (ANGLES[i] * Math.PI) / 180;
+              const a = ((top ? ANGLES_TOP : ANGLES)[i] * Math.PI) / 180;
               const x = Math.round(Math.cos(a) * R);
               const y = Math.round(-Math.sin(a) * R);
               const inner = (
