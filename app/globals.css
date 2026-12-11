@@ -5550,3 +5550,11 @@ body.pill-cursor .cursor { opacity: 0; }
   .cs-burger.is-open .cs-burger__box span:nth-child(3) { transform: translateY(-4.5px) rotate(-45deg); }
   .cs-menu { bottom: calc(max(20px, calc(env(safe-area-inset-bottom) + 16px)) + 28px + 10px); }
 }
+
+/* phones: the page dock button matches the 28px menu button; 44px tap area kept */
+@media (max-width: 900px) {
+  .pdock { width: 28px; height: 28px; top: max(14px, calc(env(safe-area-inset-top) + 10px)); }
+  .pdock__trigger { width: 28px; height: 28px; }
+  .pdock__trigger::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
+  .pdock__trigger svg { width: 13px; height: 13px; }
+}
