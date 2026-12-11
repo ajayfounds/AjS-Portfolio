@@ -47,7 +47,12 @@ export default function WorkSwitch({ groups, dock = false }: { groups: Group[]; 
     const btn = document.querySelector<HTMLElement>(".work__resume");
     const head = inlineRef.current?.closest<HTMLElement>(".work__head");
     if (!btn || !head) return;
-    const set = () => head.style.setProperty("--resume-w", `${Math.ceil(btn.getBoundingClientRect().width)}px`);
+    const set = () => {
+      const r = btn.getBoundingClientRect();
+      head.style.setProperty("--resume-w", `${Math.ceil(r.width)}px`);
+      // the title's line box matches the button's height, so both share one centre line
+      head.style.setProperty("--resume-h", `${Math.round(r.height)}px`);
+    };
     set();
     const ro = new ResizeObserver(set);
     ro.observe(btn);

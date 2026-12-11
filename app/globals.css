@@ -5499,3 +5499,7 @@ body.pill-cursor .cursor { opacity: 0; }
   text-align: center; font-weight: 600; text-transform: uppercase; letter-spacing: .02em;
   text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em;
 }
+
+/* My Work title and Resume sit on one centre line; clear air before the switch */
+.work__head .section-head__title { line-height: var(--resume-h, 1.05); }
+@media (max-width: 760px) { .section-head--with-aside.work__head { row-gap: 20px; } }
