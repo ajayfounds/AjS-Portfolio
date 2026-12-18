@@ -186,7 +186,7 @@ export default function Sidebar() {
           <Widget className="sb-id">
             <div className="sb-id__row">
               <span className="sb-id__mark">
-                <Image src="/sun-logo.webp" alt="Ajay Srivastava logo" width={64} height={64} priority />
+                <Image src="/face-mark.webp" alt="Ajay Srivastava, drawn as a cartoon face" width={64} height={64} priority unoptimized />
               </span>
               <p className="sb-status">
                 <i aria-hidden />
