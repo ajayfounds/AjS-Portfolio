@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { rcTheme } from "@/lib/rcFonts";
 import CaseStudyLayout, { type Toc } from "@/components/CaseStudyLayout";
+import { Relay } from "@lucasmarkes/hairline/react";
+import {
+  Tldr, ScaleBar, FourAnswers, PanicLoop, KnowTimeline, Ladder, DecisionCards,
+  Principles, MetricArrows, JourneyStrip, PeopleStrip, Bubbles
+} from "@/components/upi/UpiVisuals";
 
 export const metadata: Metadata = {
   title: "Payment Limbo: the minutes after a UPI payment hangs · Ajay Srivastava",
@@ -312,6 +317,7 @@ const stillMissing = [
 const takeaways = ["Failure states decide trust", "A time beats a reassurance", "Constraints write the copy", "Language is the interface"];
 
 export default function UpiCaseStudy() {
+  const groups = plateGroups.map((g, i) => ({ ...g, id: `g-${i + 1}` }));
   return (
     <CaseStudyLayout toc={TOC} accent={ACCENT} className={rcTheme}>
       {/* ── Hero ── */}
@@ -357,6 +363,9 @@ export default function UpiCaseStudy() {
         <div className="cs-meta__col"><span className="cs-meta__k">Focus</span><span className="cs-meta__v">Failure states · UX writing · Trust</span></div>
       </div>
 
+      {/* ── The case in 30 seconds ── */}
+      <div className="upv-wrap"><Tldr /></div>
+
       {/* ── Dark mode screens ── */}
       <figure className="cs-plate cs-plate--full">
         <img src="/case/upi/dark-mode.png" alt="All screens in dark mode" loading="lazy" decoding="async" />
@@ -369,7 +378,7 @@ export default function UpiCaseStudy() {
         <figure className="cs-origin-img">
           <img
             src="/case/upi/story.png"
-            alt="How it started — WhatsApp conversation with Raghav Senior that inspired this case study"
+            alt="How it started: the ten-minute WhatsApp conversation that led to this case study"
             loading="lazy"
             decoding="async"
           />
@@ -379,126 +388,70 @@ export default function UpiCaseStudy() {
       {/* ── 01 Overview ── */}
       <section className="cs-sec" id="s-overview">
         <p className="cs-eyebrow">Overview</p>
-        <h2 className="cs-h2">A payment that&rsquo;s neither paid nor failed.</h2>
+        <h2 className="cs-h2">A payment that&rsquo;s neither paid nor failed</h2>
         <p className="cs-lead">
-          UPI is how India pays for groceries, rent, auto fares and chai. A tiny share of those payments hang: the money
-          is debited, and for a few minutes nobody can say whether it arrived. At UPI&rsquo;s scale, a tiny share is a lot
-          of people.
+          A tiny share of UPI payments hang: the money is debited, and for a few minutes nobody can say whether it
+          arrived. At UPI&rsquo;s scale, a tiny share is a lot of people.
         </p>
-        <div className="upi-stats">
-          {scale.map((s) => (
-            <div className="upi-stat" key={s.n}>
-              <p className="upi-stat__n">{s.n}</p>
-              <p className="upi-stat__k">{s.k}</p>
-              <p className="upi-stat__v">{s.v}</p>
-            </div>
-          ))}
-        </div>
-        <div className="upi-block">
-          <p className="upi-block__k">In short</p>
-          <ol className="upi-short">
-            <li><span className="upi-short__n">01</span><p>Most UPI apps treat a hung payment as an error toast. I designed it as a sequence of states, from the first second through to the refund.</p></li>
-            <li><span className="upi-short__n">02</span><p>Two rules run through every screen. The app never states an outcome the bank hasn&rsquo;t confirmed, and it never offers a retry while a double charge is still possible.</p></li>
-            <li><span className="upi-short__n">03</span><p>11 annotated screens and a working prototype. There&rsquo;s no production data, so the Impact section is a measurement plan, and the Reflection lists what I&rsquo;d still fix.</p></li>
-          </ol>
-        </div>
+        <ScaleBar />
       </section>
 
       {/* ── 02 The Problem ── */}
       <section className="cs-sec" id="s-problem">
         <p className="cs-eyebrow">The Problem</p>
-        <h2 className="cs-h2">Pending is where people make their worst money decisions.</h2>
+        <h2 className="cs-h2">Pending is where people make their worst money decisions</h2>
         <p className="cs-lead">When a payment hangs, the user gets four answers from four places, and none of them agree.</p>
-        <div className="upi-sources">
-          {sources.map((s) => (
-            <div className="upi-source" key={s.k}>
-              <p className="upi-source__k">{s.k}</p>
-              <p className="upi-source__v">{s.v}</p>
-            </div>
-          ))}
+        <FourAnswers sources={sources} />
+
+        <h3 className="cs-h3 upv-h3">None of those answers comes with a time, so people pay again</h3>
+        <PanicLoop />
+
+        <div className="upv-pair">
+          <div className="cs-callout">
+            <p className="cs-callout__label">Problem</p>
+            <p className="cs-callout__quote">
+              With no outcome and no timeline, retrying feels safer than waiting, and that retry is what turns a delay
+              into a real loss.
+            </p>
+          </div>
+          <div className="cs-callout upv-hmw">
+            <p className="cs-callout__label">How might we</p>
+            <p className="cs-callout__quote">
+              &hellip; keep someone calm and still for the few minutes the bank needs to answer, and get them to a
+              person when it takes longer?
+            </p>
+          </div>
         </div>
-        <p className="cs-lead">
-          None of those answers comes with a time. So people do the one thing still in their control and pay again. If the
-          first payment was going to go through after all, they&rsquo;ve now paid twice, and one of those payments takes
-          days to come back.
-        </p>
-        <div className="upi-block">
-          <p className="upi-block__k">The system panics the same way</p>
-          <p className="upi-block__p">On 12 April 2025, UPI was down for close to five hours across Google Pay, PhonePe and Paytm.</p>
-          <p className="upi-block__p">
+
+        <details className="upv-more upv-more--block">
+          <summary>The system panics the same way (12 April 2025)</summary>
+          <p>On 12 April 2025, UPI was down for close to five hours across Google Pay, PhonePe and Paytm.</p>
+          <p>
             NPCI traced it to some banks flooding the &ldquo;check transaction status&rdquo; API, asking again and again
             whether payments had gone through. That&rsquo;s a person refreshing a pending screen, at the scale of a bank.
             NPCI&rsquo;s fix was a rate limit. Mine is the interface version: give people a reason to stop asking.
           </p>
-        </div>
-        <div className="cs-callout">
-          <p className="cs-callout__label">Problem</p>
-          <p className="cs-callout__quote">
-            When a UPI payment hangs, the user gets a debit with no outcome and no timeline. With neither, retrying feels
-            safer than waiting, and that retry is what turns a delay into a real loss.
-          </p>
-        </div>
-        <div className="cs-callout">
-          <p className="cs-callout__label">How might we</p>
-          <p className="cs-callout__quote">
-            &hellip; keep someone calm and still for the few minutes the bank needs to answer, and get them to a person
-            when it takes longer?
-          </p>
-        </div>
+        </details>
       </section>
 
       {/* ── 03 Users ── */}
       <section className="cs-sec" id="s-users">
         <p className="cs-eyebrow">Users</p>
         <h2 className="cs-h2">Three people, three ways of panicking</h2>
+        <PeopleStrip people={personas} />
         <div className="cs-personas">
           {personas.map((p) => (
-            p.img ? (
-              <img className="cs-persona cs-persona--img" key={p.name} src={p.img} alt={`${p.name} — ${p.tag}`} loading="lazy" decoding="async" />
-            ) : (
-            <article className="cs-persona" key={p.name}>
-              <div className="cs-persona__id">
-                <h3 className="cs-persona__name">{p.name}</h3>
-                <p className="cs-persona__tag">{p.tag}</p>
-                <p className="cs-persona__intro">{p.intro}</p>
-              </div>
-              <div className="cs-persona__detail">
-                <div className="cs-persona__cols">
-                  <div>
-                    <p className="cs-persona__k">How they use UPI</p>
-                    <ul className="cs-bullets cs-bullets--sm">{p.usage.map((t) => <li key={t}>{t}</li>)}</ul>
-                  </div>
-                  <div>
-                    <p className="cs-persona__k">When a payment hangs</p>
-                    <ul className="cs-bullets cs-bullets--sm">{p.failure.map((t) => <li key={t}>{t}</li>)}</ul>
-                  </div>
-                </div>
-                <dl className="cs-persona__needs">
-                  <div><dt>Core need</dt><dd>{p.need}</dd></div>
-                  <div><dt>Design opportunity</dt><dd>{p.opp}</dd></div>
-                </dl>
-              </div>
-            </article>
-            )
+            <img className="cs-persona cs-persona--img" key={p.name} src={p.img} alt={`${p.name} — ${p.tag}`} loading="lazy" decoding="async" />
           ))}
         </div>
 
-        <div className="upi-cols upi-cols--2">
-          <div className="upi-col">
-            <h3 className="cs-h3">What people say</h3>
-            <ul className="cs-bullets">{painQuotes.map((q) => <li key={q}>&ldquo;{q}&rdquo;</li>)}</ul>
-          </div>
-          <div className="upi-col">
-            <h3 className="cs-h3">What I noticed</h3>
-            <ul className="cs-bullets">{observations.map((o) => <li key={o}>{o}</li>)}</ul>
-          </div>
-        </div>
-        <div className="upi-col">
-          <h3 className="cs-h3">It reads the same on public complaint boards</h3>
-          <p className="cs-lead">
-            Two complaints from early 2026. One person paid at 12:39 AM and was still stuck on pending seven hours later.
-            Another person&rsquo;s bank showed the payment as successful while the merchant never got the money. In both,
-            the person had a debit, no timeline, and nobody telling them what was going on.
+        <Bubbles quotes={painQuotes} notes={observations} />
+        <div className="cs-callout">
+          <p className="cs-callout__label">It reads the same on public complaint boards</p>
+          <p className="cs-callout__quote">
+            One person paid at 12:39 AM and was still stuck on pending seven hours later. Another&rsquo;s bank showed
+            success while the merchant never got the money. Both had a debit, no timeline, and nobody telling them what
+            was going on.
           </p>
         </div>
       </section>
@@ -507,32 +460,42 @@ export default function UpiCaseStudy() {
       <section className="cs-sec" id="s-system">
         <p className="cs-eyebrow">System reality</p>
         <h2 className="cs-h2">What a UPI app is actually allowed to know</h2>
-        <p className="cs-lead">
-          Before deciding what the screens should say, I looked at what an app can find out, and when. It&rsquo;s less
-          than you&rsquo;d expect, and it arrives slower.
-        </p>
-        <div className="cs-tablewrap">
-          <table className="cs-table">
-            <thead><tr><th>The rule</th><th>What it means on screen</th></tr></thead>
-            <tbody>
-              {rules.map(([r, m]) => (
-                <tr key={r}><td>{r}</td><td>{m}</td></tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="upv-relay">
+          <div className="upv-relay__fig">
+            <Relay label="A hub with four branches: the payer's bank, NPCI and the merchant's bank each hold part of the answer" intensity={0.55} />
+          </div>
+          <div className="upv-relay__txt">
+            <p className="upv-relay__big">The payer&rsquo;s bank, NPCI and the merchant&rsquo;s bank each hold part of the answer.</p>
+            <p className="cs-lead">The app can only report what it has been told, so it shouldn&rsquo;t fill the gaps with a guess. And the answers arrive slower than you&rsquo;d expect:</p>
+          </div>
         </div>
-        <p className="cs-note">
-          Sources: NPCI monthly UPI statistics; NPCI circular on API usage (April 2025); RBI circular on harmonisation of
-          turnaround time and customer compensation for failed transactions (September 2019).
-        </p>
+        <KnowTimeline />
 
-        <h3 className="cs-h3">Constraints</h3>
-        <div className="upi-cols upi-cols--3">
+        <details className="upv-more upv-more--block">
+          <summary>Rule by rule, and what each means on screen</summary>
+          <div className="cs-tablewrap">
+            <table className="cs-table">
+              <thead><tr><th>The rule</th><th>What it means on screen</th></tr></thead>
+              <tbody>
+                {rules.map(([r, m]) => (
+                  <tr key={r}><td>{r}</td><td>{m}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="cs-note">
+            Sources: NPCI monthly UPI statistics; NPCI circular on API usage (April 2025); RBI circular on harmonisation
+            of turnaround time and customer compensation for failed transactions (September 2019).
+          </p>
+        </details>
+
+        <h3 className="cs-h3 upv-h3">Constraints</h3>
+        <div className="upv-con">
           {constraints.map((c, i) => (
-            <div className="upi-col upi-col--rule" key={c.k}>
-              <p className="upi-col__n">0{i + 1}</p>
-              <p className="upi-col__t">{c.k}</p>
-              <ul className="cs-bullets cs-bullets--sm">{c.items.map((t) => <li key={t}>{t}</li>)}</ul>
+            <div className="upv-con__c" key={c.k}>
+              <p className="upv-con__n">0{i + 1}</p>
+              <p className="upv-con__t">{c.k}</p>
+              <ul>{c.items.map((t) => <li key={t}>{t}</li>)}</ul>
             </div>
           ))}
         </div>
@@ -541,83 +504,38 @@ export default function UpiCaseStudy() {
       {/* ── 05 Decision thinking ── */}
       <section className="cs-sec" id="s-decisions">
         <p className="cs-eyebrow">Decision thinking</p>
-        <h2 className="cs-h2">Treat the wait as a set of states, then decide what each one is allowed to say.</h2>
-        <div className="upi-cols upi-cols--2 upi-cols--split">
-          <p className="upi-col__lead">A hung payment is a few minutes of uncertainty the product has to carry for the user.</p>
-          <p className="cs-lead">
-            So I mapped it as a timeline. Each state gets its own tone and its own short list of things the user can do.
-          </p>
-        </div>
-
-        <h3 className="cs-h3">The escalation ladder</h3>
-        <p className="cs-lead cs-lead--sm">
-          Every state answers two questions: how worried should I be, and what can I do? The tone only goes up when the
-          product&rsquo;s own promise slips.
+        <h2 className="cs-h2">Treat the wait as a set of states, then decide what each one is allowed to say</h2>
+        <p className="cs-lead">
+          A hung payment is a few minutes of uncertainty the product has to carry for the user. So I mapped it as a
+          timeline: each state gets its own tone and its own short list of things the user can do.
         </p>
-        <div className="cs-tablewrap">
-          <table className="cs-table">
-            <thead><tr><th>When</th><th>Screen</th><th>Tone</th><th>What the user can do</th></tr></thead>
-            <tbody>
-              {ladder.map(([w, sc, t, d]) => (
-                <tr key={w}><td className="upi-td-k">{w}</td><td>{sc}</td><td>{t}</td><td>{d}</td></tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
 
-        <h3 className="cs-h3">Five decisions, and what each one cost</h3>
-        <div className="cs-decisions">
-          {decisions.map((d, i) => (
-            <article className="cs-decision" key={d.t}>
-              <span className="cs-decision__n">0{i + 1}</span>
-              <div>
-                <h3 className="cs-decision__t">{d.t}</h3>
-                <div className="cs-decision__row">
-                  <span className="cs-decision__k">Problem</span>
-                  <p className="cs-decision__v">{d.problem}</p>
-                </div>
-                {d.options.length > 0 && (
-                  <div className="cs-decision__row">
-                    <span className="cs-decision__k">Options</span>
-                    <div className="cs-decision__opts">
-                      {d.options.map((o) => <span className="cs-chip" key={o}>{o}</span>)}
-                    </div>
-                  </div>
-                )}
-                <div className="cs-decision__row cs-decision__row--pick">
-                  <span className="cs-decision__k">Choice</span>
-                  <p className="cs-decision__v">{d.pick}</p>
-                </div>
-                <div className="cs-decision__row">
-                  <span className="cs-decision__k">Trade-off</span>
-                  <p className="cs-decision__v">{d.cost}</p>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
+        <h3 className="cs-h3 upv-h3">The escalation ladder</h3>
+        <p className="cs-lead cs-lead--sm">The tone only goes up when the product&rsquo;s own promise slips.</p>
+        <Ladder rows={ladder} />
 
-        <h3 className="cs-h3">Principles</h3>
-        <ol className="upi-principles">
-          {principles.map((p, i) => (
-            <li key={p}><span className="upi-short__n">0{i + 1}</span>{p}</li>
-          ))}
-        </ol>
-        <div className="upi-block">
-          <p className="upi-block__k">What I deliberately didn&rsquo;t design</p>
-          <ul className="upi-not">{didntDesign.map((t) => <li key={t}>{t}</li>)}</ul>
-        </div>
+        <h3 className="cs-h3 upv-h3">Five decisions, and what each one cost</h3>
+        <DecisionCards decisions={decisions} />
+
+        <h3 className="cs-h3 upv-h3">Principles</h3>
+        <Principles items={principles} not={didntDesign} />
       </section>
 
       {/* ── 06 Designs ── */}
       <section className="cs-sec" id="s-designs">
         <p className="cs-eyebrow">Designs</p>
         <h2 className="cs-h2">Eleven screens, in the order the wait plays out</h2>
-        <p className="cs-lead cs-lead--sm">
-          Each plate carries its own notes. I&rsquo;ve grouped them by what the user is going through at that point.
-        </p>
-        {plateGroups.map((g) => (
-          <div key={g.h}>
+        <p className="cs-lead cs-lead--sm">Each plate carries its own notes, grouped by what the user is going through.</p>
+        <JourneyStrip groups={groups.map((g) => ({ h: g.h, id: g.id, n: g.items.length }))} />
+        {groups.map((g, i) => (
+          <div className="upv-group" id={g.id} key={g.id}>
+            <div className="upv-group__head">
+              <span className="upv-group__i">{i + 1}</span>
+              <div>
+                <h3 className="cs-h3">{g.h}</h3>
+                <p className="cs-lead cs-lead--sm">{g.lead}</p>
+              </div>
+            </div>
             <Plates items={g.items} />
           </div>
         ))}
@@ -635,21 +553,12 @@ export default function UpiCaseStudy() {
         <p className="cs-eyebrow">Impact</p>
         <h2 className="cs-h2">How I&rsquo;d know it worked</h2>
         <p className="cs-lead">
-          This was a 7-day self-initiated project with a prototype, not a shipped feature, so I don&rsquo;t have outcome
-          numbers. These are the numbers I&rsquo;d watch, and which way each one should move.
+          A 7-day self-initiated project with a prototype, not a shipped feature, so there are no outcome numbers. These
+          are the numbers I&rsquo;d watch, and which way each should move.
         </p>
-        <div className="cs-tablewrap">
-          <table className="cs-table">
-            <thead><tr><th>Metric</th><th>Why it matters</th><th>Direction</th></tr></thead>
-            <tbody>
-              {metrics.map(([m, w, d]) => (
-                <tr key={m}><td>{m}</td><td>{w}</td><td className="upi-td-dir">{d}</td></tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <MetricArrows metrics={metrics} />
 
-        <h3 className="cs-h3">What people said</h3>
+        <h3 className="cs-h3 upv-h3">What people said</h3>
         <div className="cs-testimonials">
           {testimonials.map((t) => (
             <img className="cs-testimonial" key={t.name} src={t.img} alt={`${t.name} — ${t.meta}`} loading="lazy" decoding="async" />
@@ -660,22 +569,25 @@ export default function UpiCaseStudy() {
       {/* ── 08 Reflection ── */}
       <section className="cs-sec" id="s-reflection">
         <p className="cs-eyebrow">Reflection</p>
-        <h2 className="cs-h2">What I&rsquo;d fix, and what I now believe about failure states.</h2>
-        <div className="cs-reflect__takeaways">
-          {takeaways.map((t) => <span className="cs-chip" key={t}>{t}</span>)}
-        </div>
+        <h2 className="cs-h2">What I&rsquo;d fix, and what I now believe about failure states</h2>
+        <ol className="upv-beliefs">
+          {takeaways.map((t, i) => <li key={t}><span>0{i + 1}</span>{t}</li>)}
+        </ol>
         <p className="cs-reflect__final">
           Sometimes the most useful thing a payments app can say is &ldquo;we don&rsquo;t know yet&rdquo;, as long as it
           also says when it will.
         </p>
-        <div className="upi-col">
-          <p className="cs-eyebrow">The honest bit</p>
-          <h3 className="cs-h3">Going back over the screens with the research above, I found three places where my own copy breaks my own rules</h3>
-          <ul className="cs-bullets">{ownGoals.map((t) => <li key={t}>{t}</li>)}</ul>
-        </div>
-        <div className="upi-col">
-          <h3 className="cs-h3">What&rsquo;s still missing</h3>
-          <ul className="cs-bullets">{stillMissing.map((t) => <li key={t}>{t}</li>)}</ul>
+        <div className="upv-pair upv-pair--lists">
+          <div>
+            <p className="cs-eyebrow">The honest bit</p>
+            <h3 className="cs-h3">Three places my own copy breaks my own rules</h3>
+            <ul className="cs-bullets">{ownGoals.map((t) => <li key={t}>{t}</li>)}</ul>
+          </div>
+          <div>
+            <p className="cs-eyebrow">Still missing</p>
+            <h3 className="cs-h3">What I&rsquo;d add next</h3>
+            <ul className="cs-bullets">{stillMissing.map((t) => <li key={t}>{t}</li>)}</ul>
+          </div>
         </div>
       </section>
     </CaseStudyLayout>
