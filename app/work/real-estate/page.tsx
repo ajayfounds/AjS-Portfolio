@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { rcTheme } from "@/lib/rcFonts";
 import CaseStudyLayout, { type Toc } from "@/components/CaseStudyLayout";
 
 export const metadata: Metadata = {
@@ -171,7 +172,7 @@ const delivered = [
 
 export default function RealEstateCaseStudy() {
   return (
-    <CaseStudyLayout toc={TOC} accent={ACCENT}>
+    <CaseStudyLayout toc={TOC} accent={ACCENT} className={rcTheme}>
       <section className="cs-hero cs-hero--media">
         <img
           className="cs-hero__media"

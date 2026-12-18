@@ -29,10 +29,13 @@ function TocStar() {
 export default function CaseStudyLayout({
   toc,
   accent,
+  className,
   children
 }: {
   toc: Toc[];
   accent: string;
+  /** extra classes on the page root, e.g. the rachelchen.tech theme (lib/rcFonts) */
+  className?: string;
   children: React.ReactNode;
 }) {
   const [active, setActive] = useState(toc[0]?.id);
@@ -129,7 +132,7 @@ export default function CaseStudyLayout({
   }, [toc]);
 
   return (
-    <div className="cs" id="cs-top" ref={root} style={{ "--cs-accent": accent } as React.CSSProperties}>
+    <div className={`cs${className ? ` ${className}` : ""}`} id="cs-top" ref={root} style={{ "--cs-accent": accent } as React.CSSProperties}>
       <aside className="cs__rail">
         <div className="cs__rail-inner">
           <Link href="/" className="cs__home" aria-label="Back to home">

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { rcTheme } from "@/lib/rcFonts";
 import CaseStudyLayout, { type Toc } from "@/components/CaseStudyLayout";
 import CaseImg from "@/components/CaseImg";
 
@@ -29,7 +30,7 @@ const TOC: Toc[] = SECTIONS.map(({ id, num, label, star }) => ({ id, num, label,
 
 export default function WanderlyCaseStudy() {
   return (
-    <CaseStudyLayout toc={TOC} accent={ACCENT}>
+    <CaseStudyLayout toc={TOC} accent={ACCENT} className={rcTheme}>
       <section className="cs-hero cs-hero--video">
         {/* animated gif plays itself — no decoder, no autoplay quirks */}
         <img

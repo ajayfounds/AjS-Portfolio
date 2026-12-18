@@ -32,8 +32,20 @@ export const explore: ExploreLink[] = [
   { num: "03", label: "Experience", href: "/experience" },
   { num: "04", label: "Skills", href: "/skills" },
   // Services archived for now — page kept at /services, pulled from nav. Restore when reworked.
-  { num: "05", label: "Visitor Gallery", href: "/visitor-gallery" }
+  { num: "05", label: "Playground", href: "/playground" },
+  { num: "06", label: "Visitor Gallery", href: "/visitor-gallery" }
 ];
+
+// Playground — side builds and experiments that live on their own links.
+// Add one object per link; each renders as a card that opens in a new tab.
+export type PlayLink = {
+  title: string;
+  desc: string;
+  href: string;
+  tag?: string; // short kind label, e.g. "Prototype", "Tool", "Game"
+};
+
+export const playground: PlayLink[] = [];
 
 export type Outbound = { label: string; href: string; icon: "email" | "linkedin" | "behance" | "x" | "instagram" };
 

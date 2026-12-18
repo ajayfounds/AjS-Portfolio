@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { rcTheme } from "@/lib/rcFonts";
 import CaseStudyLayout, { type Toc } from "@/components/CaseStudyLayout";
 import CaseImg from "@/components/CaseImg";
 
@@ -159,7 +160,7 @@ function ScreenRow({ file, title, body }: { file: string; title: string; body: s
 
 export default function MonalisaCaseStudy() {
   return (
-    <CaseStudyLayout toc={TOC} accent={ACCENT}>
+    <CaseStudyLayout toc={TOC} accent={ACCENT} className={rcTheme}>
       <section className="cs-hero cs-hero--cover">
         {/* Wordmark banner — keep intrinsic aspect, don't crop the letters */}
         <CaseImg className="cs-hero__cover cs-hero__cover--contain" src="/case/monalisa/cover.png" alt="MONALISA" ratio="wide" />

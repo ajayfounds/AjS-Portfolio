@@ -5563,3 +5563,389 @@ body.pill-cursor .cursor { opacity: 0; }
 @media (max-width: 900px) {
   .pdock__slot.is-end .pdock__name { bottom: auto; top: calc(100% + 8px); }
 }
+
+/* ---------- Playground: link cards to side builds ---------- */
+.play { padding: clamp(2rem, 4vw, 3.25rem) var(--pad) 4rem; container-type: inline-size; }
+.play__sub {
+  font-family: var(--font-clash), "Clash Grotesk", sans-serif; font-size: var(--fs-xs);
+  color: var(--muted); margin-top: -.5rem; letter-spacing: .02em;
+}
+.play__grid {
+  list-style: none; display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: clamp(1rem, 2vw, 1.6rem); margin-top: clamp(2rem, 4vw, 3.2rem);
+}
+.play__card {
+  display: flex; flex-direction: column; gap: .5rem; height: 100%;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md);
+  padding: clamp(1.2rem, 2vw, 1.6rem); box-shadow: var(--elev-1);
+  color: var(--fg); text-decoration: none;
+  transition: transform .28s var(--ease), box-shadow .28s var(--ease), border-color .2s linear;
+}
+.play__top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 28px; margin-bottom: .75rem; }
+.play__tag {
+  font-size: var(--fs-xs); color: var(--muted); padding: .25rem .625rem;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--bg);
+}
+.play__arrow {
+  margin-left: auto; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--fg); color: var(--surface); transition: transform .28s var(--ease);
+}
+.play__title { font-size: var(--fs-lg, 1.25rem); font-weight: 500; line-height: 1.25; }
+.play__desc { font-size: var(--fs-sm); line-height: 1.5; color: var(--muted); }
+.play__host { margin-top: auto; padding-top: .75rem; font-size: var(--fs-xs); color: var(--muted); }
+@media (hover: hover) and (pointer: fine) {
+  .play__card:hover { transform: translateY(-3px); box-shadow: var(--elev-2); }
+  .play__card:hover .play__arrow { transform: rotate(45deg); }
+}
+.play__card:active { transform: scale(.98); }
+.play__empty {
+  margin-top: clamp(2rem, 4vw, 3.2rem); max-width: 520px;
+  background: var(--surface); border: 1px dashed var(--line-strong, var(--line)); border-radius: var(--r-md);
+  padding: clamp(1.4rem, 2.4vw, 2rem);
+}
+.play__empty-title { font-size: var(--fs-base); font-weight: 500; color: var(--fg); }
+.play__empty-text { margin-top: .375rem; font-size: var(--fs-sm); color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@container (max-width: 1000px) { .play__grid { grid-template-columns: repeat(2, 1fr); } }
+@container (max-width: 620px)  { .play__grid { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .play__card, .play__arrow { transition: none; } }
+
+/* ---------- IRCTC (Refund Clarity): white page + rachelchen.tech type ----------
+   Background and type follow rachelchen.tech/projects/openai: pure white page,
+   Libre Baskerville at 400 with -0.02em tracking for heads, a plain grotesk for
+   reading (Inter standing in for TWK Lausanne). Scoped to this page only; the
+   site-wide --bg stays #f1f2ef everywhere else. */
+.irc--fw .cs-title__h, .irc--fw .cs-h2, .irc--fw .cs-h3, .irc--fw .irc-serif-note,
+.irc--fw .irc-quote__q, .irc--fw .irc-answer__a,
+.irc--fw .irc-stat, .irc--fw .irc-bet__n, .irc--fw .irc-collapse__n .irc-mono, .irc--fw .irc-range__v .irc-mono,
+.irc--fw .irc-tally .irc-stat, .irc--fw .irc-short__n {
+  font-family: var(--font-fw-display), Georgia, serif; font-weight: 400; letter-spacing: -.02em;
+}
+.irc--fw .cs-title__h { line-height: 1.15; font-size: clamp(1.85rem, 3.4vw, 2.4rem); }
+.irc--fw .cs-h2 { line-height: 1.2; font-size: clamp(1.45rem, 2.6vw, 1.9rem); }
+.irc--fw .cs-h3 { line-height: 1.35; }
+.irc--fw .irc-serif-note { line-height: 1.3; }
+@media (max-width: 600px) { .irc--fw .cs-title__h { font-size: clamp(1.5rem, 6.4vw, 1.85rem); } }
+
+/* ---------- PhonePe AutoPay: white page + rachelchen.tech type ----------
+   Same treatment as Refund Clarity: pure white page, Libre Baskerville 400 at
+   -0.02em for heads and the big figures, Inter (in the --font-figtree slot) for
+   reading. Scoped to this page; --bg stays #f1f2ef elsewhere. */
+.ap .cs-title__h, .ap .cs-h2, .ap .cs-h3, .ap .ap-why__big, .ap .ap-status__n {
+  font-family: var(--font-ap-serif), Georgia, serif; font-weight: 400; letter-spacing: -.02em;
+}
+.ap .cs-title__h { line-height: 1.15; font-size: clamp(1.85rem, 3.4vw, 2.4rem); }
+.ap .cs-h2 { line-height: 1.2; font-size: clamp(1.45rem, 2.6vw, 1.9rem); }
+.ap .cs-h3 { line-height: 1.35; }
+@media (max-width: 600px) { .ap .cs-title__h { font-size: clamp(1.5rem, 6.4vw, 1.85rem); } }
+
+/* AutoPay expandables ("More context", "Reasoning"): plain + / − and the label,
+   no pill outline, no filled circle behind the icon */
+.ap .ap-more summary, .ap .ap-dec__more summary {
+  border: 0; background: transparent; padding-left: 0; padding-right: 0; border-radius: 4px;
+}
+.ap .ap-more summary::before, .ap .ap-dec__more summary::before {
+  width: auto; height: auto; border-radius: 0; background: none; color: var(--ap-blue);
+  font-family: var(--font-figtree), system-ui, sans-serif; font-weight: 500;
+}
+.ap .ap-more summary:hover, .ap .ap-dec__more summary:hover { background: transparent; text-decoration: underline; text-underline-offset: 4px; }
+
+/* ======================================================================
+   rachelchen.tech page surface, measured from /projects/openai: a white page
+   under a fractal-noise grain (multiply, 30%), which reads as a soft #f4f4f4.
+   Over white, multiply equals normal blending, so the grain is painted into
+   the page background at 30% instead of floating over content: images and
+   screens are never tinted. Used by Refund Clarity (IRCTC) and AutoPay.
+   ====================================================================== */
+body:has(.irc--fw), body:has(.ap) {
+  --bg: #f4f4f4;
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E");
+  background-size: 240px auto; background-repeat: repeat;
+}
+body:has(.irc--fw) .layout__body, body:has(.irc--fw) .cs,
+body:has(.ap) .layout__body, body:has(.ap) .cs { background: transparent; }
+
+/* ======================================================================
+   AutoPay in the rachelchen.tech manner: quiet, flat, one voice.
+   Style only: no copy, diagram or screen changes. Text moves to slate; the
+   diagrams (flow map, owners, journey, five whys, bars, metric model) and the
+   screens keep their original ink so the illustrations are untouched.
+   ====================================================================== */
+.ap {
+  --ap-ink: #32404f; --ap-body: #4c5866; --ap-muted: #67727e; --ap-faint: #8a939c;
+  --ap-line: rgba(50, 64, 79, .14); --ap-line-soft: rgba(50, 64, 79, .09);
+  --ap-card: transparent; --ap-paper: transparent;
+  color: var(--ap-body);
+}
+.ap .ap-flow, .ap .ap-owners, .ap .ap-gapline, .ap .ap-journey__steps, .ap .ap-whys, .ap .ap-bars,
+.ap .ap-model, .ap .ap-stage, .ap .ap-ba__shots, .ap .ap-ba__col {
+  --ap-ink: #1d1c1a; --ap-body: #3a3834; --ap-muted: #5b5852; --ap-faint: #6b675f;
+  --ap-line: rgba(29, 28, 26, .14); --ap-line-soft: rgba(29, 28, 26, .08);
+  --ap-card: #fff; --ap-paper: #f4f2ed;
+}
+
+/* rail: a plain list, no box; the live section gets a small square marker */
+.cs:has(.ap) .cs__toc-box { border: 0; background: transparent; box-shadow: none; padding: 0; }
+.cs:has(.ap) .cs__toc-track { display: none; }
+.cs:has(.ap) .cs__toc-head { margin: 0 0 .75rem; color: var(--ap-faint, #8a939c); font-weight: 400; }
+.cs:has(.ap) .cs__toc-link { padding: .3rem 0; border-radius: 0; color: #9aa2aa; font-weight: 400; background: transparent; position: relative; }
+.cs:has(.ap) .cs__toc-link:hover { color: #32404f; background: transparent; }
+.cs:has(.ap) .cs__toc-link.is-active { color: var(--cs-accent); background: transparent; font-weight: 400; }
+.cs:has(.ap) .cs__toc-link.is-active:not(.has-star)::before {
+  content: ""; position: absolute; left: -12px; top: 50%; width: 4px; height: 4px; margin-top: -2px; background: var(--cs-accent);
+}
+
+/* hero and header: no frame around the cover, tags as quiet text chips */
+.ap .cs-hero.cs-hero--video { border: 0; border-radius: 0; box-shadow: none; }
+.ap .cs-tag { background: transparent; border-color: var(--ap-line); color: var(--ap-muted); font-weight: 400; }
+.ap .cs-title__h, .ap .cs-h2, .ap .cs-h3 { color: var(--ap-ink); }
+.ap .cs-title__lead, .ap .cs-lead { color: var(--ap-body); max-width: 60ch; }
+.ap .ap-disclaim { color: var(--ap-faint); }
+
+/* role, timeline, team, skills: labels and values, no slab */
+.ap .cs-meta { background: transparent; border-radius: 0; padding: 0; gap: 1.5rem 2rem; margin-top: 2.25rem; margin-bottom: 0; }
+.ap .cs-meta__k { color: var(--ap-faint); font-weight: 400; }
+.ap .cs-meta__v { color: var(--ap-ink); font-weight: 500; font-size: var(--fs-sm); line-height: 1.5; }
+
+/* sections: more air, a small grey label, a hairline between */
+.ap .cs-sec { padding: clamp(3.5rem, 7vw, 6rem) 0; border-top-color: var(--ap-line); }
+.ap .cs-eyebrow { font-family: var(--font-figtree), system-ui, sans-serif; font-size: var(--fs-xs); font-weight: 400; color: var(--ap-faint); margin-bottom: .75rem; }
+.ap .cs-h2 { max-width: 28ch; margin-bottom: .75rem; }
+.ap b, .ap strong { color: var(--ap-ink); font-weight: 500; }
+
+/* cards become columns under a hairline: no fill, no box, no radius */
+.ap .ap-card:not(.ap-bars) { background: transparent; border: 0; border-top: 1px solid var(--ap-line); border-radius: 0; box-shadow: none; padding: 16px 0 0; }
+.ap .ap-dec--dropped { border-top-style: dashed; }
+.ap .ap-status__col--open, .ap .ap-next__col--q { background: transparent; }
+.ap .ap-callout, .ap .ap-callout--quiet { background: transparent; color: var(--ap-body); }
+.ap .ap-callout__k, .ap .ap-callout--quiet .ap-callout__k { color: var(--ap-ink); }
+.ap .ap-bars { padding: 16px 0 0; border: 0; border-top: 1px solid var(--ap-line); border-radius: 0; background: transparent; }
+.ap .ap-jobs, .ap .ap-status, .ap .ap-why, .ap .ap-gaps, .ap .ap-split, .ap .ap-principles,
+.ap .ap-decisions, .ap .ap-metrics, .ap .ap-tests, .ap .ap-next { column-gap: 28px; row-gap: 36px; }
+.ap .ap-job__n, .ap .ap-gap__q { color: #c3c9cf; font-weight: 400; }
+.ap .ap-job__t, .ap .ap-status__k, .ap .ap-gap__t, .ap .ap-dec__t, .ap .ap-principle__t, .ap .ap-guard__t,
+.ap .ap-next__k, .ap .ap-dec__k, .ap .ap-changed__k { font-weight: 500; }
+.ap .ap-dec__t { min-height: 0; }
+.ap .ap-guard { padding: 16px 0 0; }
+
+/* claim tags: softer, still telling Fact, Reported, Assumption and Hypothesis apart */
+.ap .ap-tag { height: 18px; padding: 0 6px; font-size: 10.5px; font-weight: 400; border-radius: 3px; border-color: rgba(50, 64, 79, .28); color: var(--ap-muted); }
+.ap .ap-tag--fact { background: #e4e7ea; border-color: #e4e7ea; color: #32404f; }
+.ap .ap-tag--asm { border-color: rgba(50, 64, 79, .35); color: var(--ap-faint); }
+.ap .ap-tag--hyp { background: #f3ead8; border-color: #f3ead8; color: #6b4a1a; }
+.ap .ap-tag--id { background: #e8ecf3; border-color: #e8ecf3; color: #2f4a7a; }
+.ap .ap-chip { background: transparent; border-color: var(--ap-line); color: var(--ap-body); }
+.ap .ap-chip--out { color: var(--ap-faint); }
+.ap .ap-unmeasured { background: #f3ead8; color: #6b4a1a; font-weight: 400; }
+
+/* ledgers: lighter rules */
+.ap .ap-ev__head, .ap .ap-changed { border-color: var(--ap-line); }
+.ap .ap-ev__head { font-weight: 500; }
+.ap .cs-h2 { max-width: 32ch; text-wrap: balance; }
+.ap .cs-title__h { text-wrap: balance; }
+.cs:has(.ap) .cs__toc-link { padding-left: .5rem; padding-right: .5rem; }
+.cs:has(.ap) .cs__toc-link.is-active:not(.has-star)::before { left: -3px; }
+.ap .cs-meta { padding-bottom: 2rem; }
+@media (max-width: 600px) {
+  .ap .cs-meta { grid-template-columns: 1fr 1fr; }
+  .ap .cs-meta__col:last-child { grid-column: 1 / -1; }
+}
+
+/* ======================================================================
+   rachelchen.tech theme for case studies (opt in: CaseStudyLayout
+   className={rcTheme}). Grain page, plain rail, serif heads, flat content:
+   no boxes, no fills, hairlines and air. Style only; copy, images and
+   screens are untouched. Generic pages are styled through their top-level
+   blocks (`.cs__body > …`); AutoPay (.ap) and Refund Clarity (.irc) carry
+   their own wrapper and their own rules, so they only take the page, the
+   rail and the fonts from here.
+   ====================================================================== */
+body:has(.cs--rc) {
+  --bg: #f4f4f4;
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E");
+  background-size: 240px auto; background-repeat: repeat;
+}
+body:has(.cs--rc) .layout__body, .cs.cs--rc { background: transparent; }
+
+/* tokens for the rail and for generic pages */
+.cs--rc .cs__rail,
+.cs--rc .cs__body > :not(.ap):not(.irc) {
+  --cs-ink: #32404f; --cs-body: #4c5866; --cs-muted: #67727e;
+  --cs-hairline: rgba(50, 64, 79, .14); --cs-hairline-soft: rgba(50, 64, 79, .08); --cs-rule: rgba(50, 64, 79, .14);
+  --cs-soft: transparent; --cs-canvas: transparent;
+  --font-inter: var(--font-rc-text); --font-sans: var(--font-rc-text); --font-clash: var(--font-rc-text);
+}
+.cs--rc .cs__body > :not(.ap):not(.irc) { font-family: var(--font-rc-text), system-ui, sans-serif; color: var(--cs-body); }
+
+/* rail: a plain list, no box; the live section gets a small square marker */
+.cs--rc .cs__toc-box { border: 0; background: transparent; box-shadow: none; padding: 0; }
+.cs--rc .cs__toc-track { display: none; }
+.cs--rc .cs__toc-head { margin: 0 0 .75rem; color: #8a939c; font-weight: 400; }
+.cs--rc .cs__toc-link { padding: .3rem .5rem; border-radius: 0; color: #9aa2aa; font-weight: 400; background: transparent; position: relative; }
+.cs--rc .cs__toc-link:hover { color: #32404f; background: transparent; }
+.cs--rc .cs__toc-link.is-active { color: var(--cs-accent); background: transparent; font-weight: 400; }
+.cs--rc .cs__toc-link.is-active:not(.has-star)::before { content: ""; position: absolute; left: -3px; top: 50%; width: 4px; height: 4px; margin-top: -2px; background: var(--cs-accent); }
+
+/* cover: no frame */
+.cs--rc .cs__body > .cs-hero { border: 0; border-radius: 0; box-shadow: none; }
+
+/* title block */
+.cs--rc .cs__body > :not(.ap):not(.irc) .cs-title__h {
+  font-family: var(--font-rc-display), Georgia, serif; font-weight: 400; letter-spacing: -.02em; line-height: 1.15;
+  font-size: clamp(1.85rem, 3.4vw, 2.4rem); color: var(--cs-ink); text-wrap: balance;
+}
+.cs--rc .cs__body > :not(.ap):not(.irc) .cs-title__lead { color: var(--cs-body); max-width: 60ch; line-height: 1.65; }
+.cs--rc .cs__body > :not(.ap):not(.irc) .cs-quoteline {
+  margin-top: 1.25rem; padding-left: 1rem; border-left: 1px solid rgba(50, 64, 79, .3);
+  font-family: var(--font-rc-display), Georgia, serif; font-style: italic; color: var(--cs-ink); line-height: 1.6;
+}
+.cs--rc .cs__body > :not(.ap):not(.irc) .cs-tag { background: transparent; border-color: var(--cs-hairline); color: var(--cs-muted); font-weight: 400; letter-spacing: 0; box-shadow: none; }
+
+/* role, timeline, tools: labels over values, no slab */
+.cs--rc .cs__body > .cs-meta, .cs--rc .cs__body > :not(.ap):not(.irc) .cs-meta { background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0 0 2rem; gap: 1.5rem 2rem; margin-top: 2.25rem; }
+.cs--rc .cs__body > :not(.ap):not(.irc) .cs-meta__k { color: #77818b; font-weight: 400; letter-spacing: 0; }
+.cs--rc .cs__body > :not(.ap):not(.irc) .cs-meta__v { color: var(--cs-ink); font-weight: 500; font-size: var(--fs-sm); line-height: 1.5; }
+@media (max-width: 600px) {
+  .cs--rc .cs__body > .cs-meta, .cs--rc .cs__body > :not(.ap):not(.irc) .cs-meta { grid-template-columns: 1fr 1fr; }
+}
+
+/* sections: air, a small grey label, a serif head, a hairline between */
+.cs--rc .cs__body > .cs-sec { padding: clamp(3.5rem, 7vw, 6rem) 0; border-top-color: var(--cs-hairline); }
+.cs--rc .cs__body > .cs-sec.cs-sec--img { padding: clamp(2.5rem, 5vw, 4rem) 0; }
+.cs--rc .cs__body > :not(.ap):not(.irc) .cs-eyebrow { font-family: var(--font-rc-text), system-ui, sans-serif; font-size: var(--fs-xs); font-weight: 400; letter-spacing: 0; color: #77818b; margin-bottom: .75rem; }
+.cs--rc .cs__body > :not(.ap):not(.irc) .cs-h2 {
+  font-family: var(--font-rc-display), Georgia, serif; font-weight: 400; letter-spacing: -.02em; line-height: 1.2;
+  font-size: clamp(1.45rem, 2.6vw, 1.9rem); color: var(--cs-ink); max-width: 32ch; text-wrap: balance; margin-bottom: .75rem;
+}
+.cs--rc .cs__body > :not(.ap):not(.irc) .cs-h3 { font-family: var(--font-rc-text), system-ui, sans-serif; font-weight: 500; letter-spacing: -.005em; color: var(--cs-ink); }
+.cs--rc .cs__body > :not(.ap):not(.irc) .cs-lead { color: var(--cs-body); max-width: 60ch; }
+.cs--rc .cs__body > :not(.ap):not(.irc) b, .cs--rc .cs__body > :not(.ap):not(.irc) strong { color: var(--cs-ink); font-weight: 500; }
+
+/* callouts read as a quote: a left rule and a serif line, no box */
+.cs--rc .cs__body > :not(.ap):not(.irc) .cs-callout { background: transparent; border: 0; border-left: 1px solid rgba(50, 64, 79, .3); border-radius: 0; box-shadow: none; padding: .25rem 0 .25rem 1.25rem; }
+.cs--rc .cs__body > :not(.ap):not(.irc) .cs-callout__label { color: #77818b; font-weight: 400; letter-spacing: 0; }
+.cs--rc .cs__body > :not(.ap):not(.irc) .cs-callout__quote { font-family: var(--font-rc-display), Georgia, serif; font-weight: 400; letter-spacing: -.01em; line-height: 1.45; color: var(--cs-ink); font-size: clamp(1.1rem, 2vw, 1.3rem); }
+.cs--rc .cs__body > :not(.ap):not(.irc) .cs-reflect__final {
+  background: transparent; border: 0; border-left: 1px solid rgba(50, 64, 79, .3); border-radius: 0; box-shadow: none; padding: .25rem 0 .25rem 1.25rem;
+  font-family: var(--font-rc-display), Georgia, serif; font-weight: 400; letter-spacing: -.01em; color: var(--cs-ink);
+}
+
+/* cards become open columns under a hairline */
+.cs--rc .cs__body > :not(.ap):not(.irc) :is(.cs-impact__card, .cs-impact__card--accent, .cs-feature, .cs-tool, .cs-decision:not(.cs-decision--img)) {
+  background: transparent; border: 0; border-top: 1px solid var(--cs-hairline); border-radius: 0; box-shadow: none; padding: 1rem 0 0;
+}
+.cs--rc .cs__body > :not(.ap):not(.irc) :is(.cs-impact, .cs-features, .cs-tools) { column-gap: 28px; row-gap: 32px; }
+.cs--rc .cs__body > :not(.ap):not(.irc) :is(.cs-chip, .cs-principle) { background: transparent; border: 1px solid var(--cs-hairline); color: var(--cs-body); font-weight: 400; box-shadow: none; }
+
+/* tables: rules only */
+.cs--rc .cs__body > :not(.ap):not(.irc) .cs-tablewrap { border: 0; border-radius: 0; }
+.cs--rc .cs__body > :not(.ap):not(.irc) .cs-table th { background: transparent; color: #77818b; font-weight: 400; border-bottom: 1px solid var(--cs-hairline); padding-left: 0; }
+.cs--rc .cs__body > :not(.ap):not(.irc) .cs-table td { border-top-color: var(--cs-hairline-soft); padding-left: 0; }
+
+/* images sit straight on the page: no frame, no card, no rounding */
+.cs--rc .cs__body > :not(.ap):not(.irc) .cs-wide { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.cs--rc .cs__body > :not(.ap):not(.irc) .cs-plate img { border: 0; border-radius: 0; background: transparent; }
+.cs--rc .cs__body > :not(.ap):not(.irc) .cs-note { color: #77818b; }
+
+/* ======================================================================
+   Refund Clarity (IRCTC) in the rachelchen.tech manner. Same rules as
+   AutoPay: style only, diagrams, the ticket slip and the screens stay as
+   drawn. Reading text moves to slate; the stationery cards and the tangerine
+   band go flat; credits lose the notebook grid.
+   ====================================================================== */
+.cs--rc .irc.irc--fw { --fw-ink-2: #4c5866; --fw-muted: #67727e; color: var(--fw-ink-2); }
+.cs--rc .irc--fw .cs-title__h, .cs--rc .irc--fw .cs-h2 { color: #32404f; }
+.cs--rc .irc--fw .cs-title__lead, .cs--rc .irc--fw .cs-lead { max-width: 60ch; }
+.cs--rc .irc--fw .cs-hero.cs-hero--video { border: 0; border-radius: 0; box-shadow: none; }
+.cs--rc .irc--fw .cs-tag { background: transparent; border-color: rgba(50, 64, 79, .14); color: #67727e; box-shadow: none; border-radius: 100px; font-weight: 400; }
+.cs--rc .irc--fw .cs-eyebrow { font-weight: 400; color: #77818b; }
+.cs--rc .irc--fw .cs-eyebrow::before { display: none; }
+.cs--rc .irc--fw .cs-sec { padding: clamp(3.5rem, 7vw, 6rem) 0; border-top-color: rgba(50, 64, 79, .14); }
+
+/* credits: labels over values, no notebook */
+.cs--rc .irc--fw .cs-meta { background: transparent; box-shadow: none; border-radius: 0; overflow: visible; gap: 1.5rem 2rem; padding: 0 0 2rem; margin-top: 2.25rem; }
+.cs--rc .irc--fw .cs-meta__col { padding: 0; }
+.cs--rc .irc--fw .cs-meta__col + .cs-meta__col { border-left: 0; }
+.cs--rc .irc--fw .cs-meta__k { color: #77818b; font-weight: 400; font-size: var(--fs-xs); }
+.cs--rc .irc--fw .cs-meta__v { color: #32404f; font-size: var(--fs-sm); line-height: 1.5; }
+
+/* the case in four numbers: open columns, serif figures, no tangerine slab */
+.cs--rc .irc--fw .irc-short { background: transparent; box-shadow: none; border-radius: 0; column-gap: 28px; }
+.cs--rc .irc--fw .irc-short__c { padding: 16px 0 0; border-top: 1px solid rgba(50, 64, 79, .14); }
+.cs--rc .irc--fw .irc-short__c + .irc-short__c { border-left: 0; }
+.cs--rc .irc--fw .irc-short__k { color: #77818b; font-weight: 400; }
+.cs--rc .irc--fw .irc-short__n { color: #32404f; }
+.cs--rc .irc--fw .irc-short__d { color: #4c5866; }
+
+/* stationery cards (quotes, answers, cases, decisions, tensions, results): flat columns under a hairline */
+.cs--rc .irc--fw :is(.irc-quote, .irc-answer, .irc-cases li, .irc-dec li, .irc-funnel__res, .irc-tens > li, .irc-top3 .irc-box) {
+  background: transparent; box-shadow: none; border-radius: 0; border: 0; border-top: 1px solid rgba(50, 64, 79, .14);
+  padding-left: 0; padding-right: 0;
+}
+.cs--rc .irc--fw :is(.irc-quote--now, .irc-dec li.is-first, .irc-funnel__res--rust, .irc-top3 .irc-box--key) {
+  box-shadow: none; border-top: 2px solid #32404f;
+}
+.cs--rc .irc--fw .irc-tens__ans { background: transparent; border-top: 1px dashed rgba(50, 64, 79, .25); padding-left: 0; padding-right: 0; }
+.cs--rc .irc--fw .irc-dec__first { box-shadow: inset 0 0 0 1px rgba(50, 64, 79, .35); color: #32404f; }
+
+/* ======================================================================
+   Payment Limbo (UPI): the text plates rebuilt as HTML, in the
+   rachelchen.tech manner. Numbers in the serif, labels small and grey,
+   blocks under a hairline, no fills.
+   ====================================================================== */
+.upi-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 28px; margin-top: 2.25rem; }
+.upi-stat { border-top: 1px solid var(--cs-hairline); padding-top: 1rem; display: grid; gap: .5rem; align-content: start; }
+.upi-stat__n { font-family: var(--font-rc-display), Georgia, serif; font-size: clamp(1.75rem, 3vw, 2.25rem); line-height: 1.1; letter-spacing: -.02em; color: var(--cs-ink); }
+.upi-stat__k { font-size: var(--fs-xs); color: #77818b; }
+.upi-stat__v { font-size: var(--fs-sm); line-height: 1.6; color: var(--cs-body); }
+
+.upi-block { margin-top: 2.5rem; border-top: 1px solid var(--cs-hairline); padding-top: 1rem; }
+.upi-block__k { font-size: var(--fs-xs); color: #77818b; margin-bottom: 1rem; }
+.upi-block__p { max-width: 64ch; color: var(--cs-body); line-height: 1.7; }
+.upi-block__p + .upi-block__p { margin-top: .75rem; }
+
+.upi-short { list-style: none; margin: 0; padding: 0; display: grid; }
+.upi-short li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--cs-hairline-soft); }
+.upi-short li:first-child { border-top: 0; padding-top: 0; }
+.upi-short li p { max-width: 64ch; color: var(--cs-body); line-height: 1.65; }
+.upi-short__n { font-family: var(--font-rc-display), Georgia, serif; color: #9aa2aa; font-size: 1.05rem; line-height: 1.5; }
+
+.upi-sources { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 28px; margin: 2rem 0 2.25rem; }
+.upi-source { border-top: 1px solid var(--cs-hairline); padding-top: 1rem; display: grid; gap: .5rem; align-content: start; }
+.upi-source__k { font-weight: 500; color: var(--cs-ink); }
+.upi-source__v { font-size: var(--fs-sm); line-height: 1.6; color: var(--cs-body); }
+
+.cs--rc .cs__body > :not(.ap):not(.irc) .cs-callout + .cs-callout { margin-top: 1.5rem; }
+
+.upi-cols { display: grid; gap: 32px 28px; margin-top: 2.25rem; }
+.upi-cols--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.upi-cols--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.upi-col { margin-top: 2.25rem; }
+.upi-cols .upi-col { margin-top: 0; }
+.upi-col .cs-h3 { margin-top: 0; }
+.upi-col--rule { border-top: 1px solid var(--cs-hairline); padding-top: 1rem; }
+.upi-col__n { font-family: var(--font-rc-display), Georgia, serif; color: #9aa2aa; margin-bottom: .25rem; }
+.upi-col__t { font-weight: 500; color: var(--cs-ink); margin-bottom: .75rem; }
+.upi-cols--split { align-items: start; }
+.upi-col__lead { font-family: var(--font-rc-display), Georgia, serif; font-size: clamp(1.1rem, 2vw, 1.3rem); line-height: 1.45; letter-spacing: -.01em; color: var(--cs-ink); }
+.upi-cols--split .cs-lead { margin-top: 0; padding-left: 1.25rem; border-left: 1px solid var(--cs-hairline); }
+
+.upi-td-k { font-weight: 500; color: var(--cs-ink); white-space: nowrap; }
+.upi-td-dir { white-space: nowrap; color: var(--cs-ink); }
+
+.upi-principles { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+.upi-principles li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--cs-hairline); color: var(--cs-ink); font-size: 1.05rem; }
+.upi-not { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem 28px; }
+.upi-not li { position: relative; padding-left: 1.5rem; color: var(--cs-body); }
+.upi-not li::before { content: "×"; position: absolute; left: 0; top: -.05em; color: #9aa2aa; font-size: 1.1rem; }
+
+@media (max-width: 900px) {
+  .upi-sources { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .upi-stats, .upi-cols--3 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .upi-sources, .upi-cols--2, .upi-principles, .upi-not { grid-template-columns: minmax(0, 1fr); }
+  .upi-cols--split .cs-lead { padding-left: 0; border-left: 0; }
+}

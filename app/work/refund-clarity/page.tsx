@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
-import { Red_Hat_Display, Red_Hat_Text, Red_Hat_Mono, IBM_Plex_Sans } from "next/font/google";
+import { Libre_Baskerville, Inter, Red_Hat_Mono, IBM_Plex_Sans } from "next/font/google";
 import { GeistMono } from "geist/font/mono";
+import { rcTheme } from "@/lib/rcFonts";
 import CaseStudyLayout, { type Toc } from "@/components/CaseStudyLayout";
 import InViewOnce from "@/components/InViewOnce";
 
@@ -11,13 +12,13 @@ export const metadata: Metadata = {
     "Independent concept. Cancelled trains got fixed this year, late ones didn't. On a late ticket, cancelling becomes the claim: three decisions become one tap."
 };
 
-// Theme: Hallmark "Furrow" for the page (Red Hat Display heads, Red Hat Text
-// reading, Red Hat Mono figures), with "Coral" stationery for the slip and the
-// cards (Geist Sans, already loaded site-wide, with Geist Mono figures).
-// variable fonts, loaded whole: pinning static weights made the Google loader
-// return extension-less file URLs, which breaks `next build`
-const fwDisplay = Red_Hat_Display({ subsets: ["latin", "latin-ext"], variable: "--font-fw-display", display: "swap" });
-const fwText = Red_Hat_Text({ subsets: ["latin", "latin-ext"], variable: "--font-fw-text", display: "swap" });
+// Theme: Hallmark "Furrow" colours on a white page. Type follows
+// rachelchen.tech/projects/openai: Libre Baskerville heads, a plain grotesk for
+// reading (that site uses TWK Lausanne, a paid Weltkern face; Inter stands in
+// until a licence is bought), Red Hat Mono figures. "Coral" stationery for the
+// slip and the cards keeps Geist Sans, already loaded site-wide.
+const fwDisplay = Libre_Baskerville({ subsets: ["latin", "latin-ext"], weight: ["400", "700"], style: ["normal", "italic"], variable: "--font-fw-display", display: "swap" });
+const fwText = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-fw-text", display: "swap" });
 const fwMono = Red_Hat_Mono({ subsets: ["latin", "latin-ext"], variable: "--font-fw-mono", display: "swap" });
 // The Today wireframe and the toast are UI mocks: they keep their original face.
 const uiSans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-rc-ui", display: "swap" });
@@ -366,7 +367,7 @@ const NOTE_H: Record<string, number> = {
 
 export default function RefundClarityCaseStudy() {
   return (
-    <CaseStudyLayout toc={TOC} accent={ACCENT}>
+    <CaseStudyLayout toc={TOC} accent={ACCENT} className={rcTheme}>
       <div className={`irc irc--fw ${fwDisplay.variable} ${fwText.variable} ${fwMono.variable} ${GeistMono.variable} ${uiSans.variable}`}>
         <section className="cs-hero cs-hero--video">
           <img

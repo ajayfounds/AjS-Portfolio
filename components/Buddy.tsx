@@ -125,6 +125,7 @@ export default function Buddy() {
       ["/about", ["meet Ajay", "quack?", "try on a hat"]],
       ["/experience", ["real teams, real work", "scroll for more"]],
       ["/skills", ["figma, figma, figma", "so many tools"]],
+      ["/playground", ["ooh, side projects", "click one!"]],
       ["/visitor-gallery", ["sign the guestbook!", "find your card"]]
     ];
     const contextLine = (): string | null => {
@@ -236,7 +237,7 @@ export default function Buddy() {
     };
 
     // cards / boxes that act as walkable surfaces
-    const SURF_SEL = ".card, .gcard, .log, .community, .sidebar__explore, .vgal__guestbook, .wswitch--dock.is-shown";
+    const SURF_SEL = ".card, .gcard, .log, .community, .sidebar__explore, .vgal__guestbook, .play__card, .wswitch--dock.is-shown";
     // the floating My Work switch: the pet climbs onto it instead of walking through it
     const isDock = (el: Element | null) => !!el && el.classList.contains("wswitch--dock");
     let surfaces: Element[] = [];

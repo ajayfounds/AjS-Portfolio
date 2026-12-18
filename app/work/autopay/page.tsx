@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Figtree, IBM_Plex_Mono } from "next/font/google";
+import { Inter, Libre_Baskerville, IBM_Plex_Mono } from "next/font/google";
+import { rcTheme } from "@/lib/rcFonts";
 import CaseStudyLayout, { type Toc } from "@/components/CaseStudyLayout";
 import InViewOnce from "@/components/InViewOnce";
 import type { ReactNode } from "react";
@@ -10,10 +11,14 @@ export const metadata: Metadata = {
     "Independent concept. A UPI AutoPay runs on two records with two owners: the bank's mandate and the merchant's plan. Seven screens that act on the first and stay honest about the second."
 };
 
-// The page wears the Figma file's own system: Figtree for reading, IBM Plex Mono
-// for references and claim tags, ink on paper, blue for references, and the
-// app's purple only where the redesign acts.
-const figtree = Figtree({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], variable: "--font-figtree", display: "swap" });
+// Colours come from the Figma file: ink on a white page, blue for references,
+// the app's purple only where the redesign acts. Type follows
+// rachelchen.tech/projects/openai: Libre Baskerville heads, a plain grotesk for
+// reading (that site uses TWK Lausanne, a paid Weltkern face; Inter stands in,
+// loaded into the old --font-figtree slot so every rule follows), IBM Plex Mono
+// for references and claim tags.
+const figtree = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-figtree", display: "swap" });
+const apSerif = Libre_Baskerville({ subsets: ["latin", "latin-ext"], weight: ["400", "700"], style: ["normal", "italic"], variable: "--font-ap-serif", display: "swap" });
 const plex = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex", display: "swap" });
 
 const ACCENT = "#24407a";
@@ -313,8 +318,8 @@ function FlowMap() {
 
 export default function AutoPayPage() {
   return (
-    <CaseStudyLayout toc={TOC} accent={ACCENT}>
-      <div className={`ap ${figtree.variable} ${plex.variable}`}>
+    <CaseStudyLayout toc={TOC} accent={ACCENT} className={rcTheme}>
+      <div className={`ap ${figtree.variable} ${apSerif.variable} ${plex.variable}`}>
         <section className="cs-hero cs-hero--video">
           <img
             className="cs-hero__video"
