@@ -11,6 +11,9 @@ import Resizer from "./Resizer";
 import Footer from "./Footer";
 import Buddy from "./Buddy";
 import MediaReady from "./MediaReady";
+import Loader from "./Loader";
+import Prefetcher from "./Prefetcher";
+import { ARCHIVED } from "@/lib/archive";
 
 // Persistent app shell. The sidebar, footer, cursor and preloader stay mounted
 // across client-side route changes — only the page content ({children}) swaps.
@@ -23,9 +26,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">
       <MediaReady />
+      <Prefetcher />
       <Cursor />
-      <Intro />
+      {!ARCHIVED.intro && <Intro />}
       <SmoothScroll>
+        <Loader />
         <ScrollReset />
         <div className="layout" id="top">
           <div className={`layout__body${caseStudy ? " layout__body--bare" : ""}`}>

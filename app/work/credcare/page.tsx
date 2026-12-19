@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import LoopVideo from "@/components/LoopVideo";
+import { rcTheme } from "@/lib/rcFonts";
 import CaseStudyLayout, { type Toc } from "@/components/CaseStudyLayout";
 import type { ReactNode } from "react";
 
@@ -83,11 +85,12 @@ const personas = [
 ];
 
 /* ── Approach ────────────────────────────────────────────────── */
+// each principle, and where it shows on Home (taken from the mapping table below)
 const principles = [
-  "Every number gets a reason",
-  "One payment at a time",
-  "Explain, don’t judge",
-  "Progress over perfection"
+  { t: "Every number gets a reason", where: "“See why it dropped” sits right under the score" },
+  { t: "One payment at a time", where: "Today shows a single payment, nothing else" },
+  { t: "Explain, don’t judge", where: "The score reads as a band word, Fair, not a verdict" },
+  { t: "Progress over perfection", where: "Your plan counts small steps: 2 of 4 done" }
 ];
 
 const mapping = {
@@ -228,6 +231,45 @@ function FullScreens({ items }: { items: Shot[] }) {
   );
 }
 
+type Note = { title: string; cap?: string };
+
+/* Core flow: a recording of the live prototype in the device frame, the notes
+   for that part of the app beside it, and every static screen one tap away. */
+function CoreFlow({ id, label, notes, children }: { id: string; label: string; notes: Note[]; children?: React.ReactNode }) {
+  return (
+    <>
+      <div className="cc-core">
+        <div className="cc-core__stage">
+          <div className="cc-phone cc-phone--flow">
+            <LoopVideo
+              className="cc-phone__screen"
+              webm={`/case/credcare/flows/${id}.webm`}
+              mp4={`/case/credcare/flows/${id}.mp4`}
+              poster={`/case/credcare/flows/${id}-poster.webp`}
+              label={label}
+            />
+            <img className="cc-phone__frame" src="/case/credcare/home-frame.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+          </div>
+        </div>
+        <ol className="cc-core__notes">
+          {notes.map((n) => (
+            <li key={n.title}>
+              <p className="cc-core__t">{n.title}</p>
+              {n.cap && <p className="cc-core__c">{n.cap}</p>}
+            </li>
+          ))}
+        </ol>
+      </div>
+      {children && (
+        <details className="cc-core__more">
+          <summary>See every screen</summary>
+          {children}
+        </details>
+      )}
+    </>
+  );
+}
+
 function ScreenGrid({ items }: { items: Shot[] }) {
   return (
     <div className="cs-grid">
@@ -270,7 +312,7 @@ function Note({ title, mono, children }: { title: string; mono?: boolean; childr
 
 export default function CredCareCaseStudy() {
   return (
-    <CaseStudyLayout toc={TOC} accent={ACCENT}>
+    <CaseStudyLayout toc={TOC} accent={ACCENT} className={rcTheme}>
       <div className="cc">
         <section className="cs-hero cs-hero--video">
           {/* animated gif plays itself — no decoder, no autoplay quirks */}
@@ -347,10 +389,20 @@ export default function CredCareCaseStudy() {
 
           <div className="cc-anatomy">
             <figure className="cs-shot cc-anatomy__shot">
-              <img src="/case/credcare/home.webp" alt="CredCare home: Day 12 of your plan, score 624 Fair, see why it dropped, today's HDFC payment" loading="lazy" decoding="async" />
+              {/* a recording of the live prototype, playing inside the same device frame */}
+              <div className="cc-phone">
+                <LoopVideo
+                  className="cc-phone__screen"
+                  webm="/case/credcare/home-walkthrough.webm"
+                  mp4="/case/credcare/home-walkthrough.mp4"
+                  poster="/case/credcare/home-poster.webp"
+                  label="Screen recording of the live CredCare prototype: home with Day 12 of your plan and score 624 Fair, see why it dropped, the week and plan, then the Recovery and Actions tabs"
+                />
+                <img className="cc-phone__frame" src="/case/credcare/home-frame.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+              </div>
               <figcaption>
                 <span className="cs-shot__t">Home</span>
-                <span className="cs-shot__c">The full flow lives in the Design section.</span>
+                <span className="cs-shot__c">Recorded from the live prototype. The full flow lives in the Design section.</span>
               </figcaption>
             </figure>
             <ol className="cc-anatomy__list" aria-label="Home, top to bottom">
@@ -424,23 +476,24 @@ export default function CredCareCaseStudy() {
         <section className="cs-sec" id="s-users">
           <p className="cs-eyebrow">Users</p>
           <h2 className="cs-h2">Three ways people get stuck</h2>
-          <div className="cc-personas">
+          <div className="cc-people">
             {personas.map((p) => (
-              <article key={p.name} className="cc-persona">
-                <div className="cc-persona__photo">
-                  <img src={`/case/credcare/people/${p.img}.webp`} alt={`${p.name}, ${p.type}`} width={p.w} height={p.h} loading="lazy" decoding="async" />
-                  {p.edge && <span className="cc-persona__edge">( EDGE Persona )</span>}
-                </div>
-                <div className="cc-persona__top">
-                  <h3 className="cc-persona__name">{p.name} - {p.type}</h3>
-                  <div className="cc-persona__cols">
-                    <div><p className="cc-persona__k">context</p><List items={p.context} /></div>
-                    <div><p className="cc-persona__k">pain points</p><List items={p.pains} /></div>
+              <article key={p.name} className="cc-p">
+                <div className="cc-p__head">
+                  <img className="cc-p__photo" src={`/case/credcare/people/${p.img}.webp`} alt={`${p.name}, ${p.type}`} width={p.w} height={p.h} loading="lazy" decoding="async" />
+                  <div className="cc-p__id">
+                    <p className="cc-p__type">
+                      {p.type}
+                      {p.edge && <span className="cc-p__edge">Edge persona</span>}
+                    </p>
+                    <h3 className="cc-p__name">{p.name}</h3>
+                    <p className="cc-p__quote">&ldquo;{p.quote}&rdquo;</p>
                   </div>
                 </div>
-                <div className="cc-persona__band">
-                  <div><p className="cc-persona__k">needs</p><List items={p.needs} /></div>
-                  <p className="cc-persona__quote"><span aria-hidden>“</span>{p.quote}</p>
+                <div className="cc-p__cols">
+                  <div><p className="cc-p__k">Context</p><List items={p.context} /></div>
+                  <div><p className="cc-p__k">Pain points</p><List items={p.pains} /></div>
+                  <div><p className="cc-p__k">Needs</p><List items={p.needs} /></div>
                 </div>
               </article>
             ))}
@@ -471,23 +524,29 @@ export default function CredCareCaseStudy() {
           <p className="cs-eyebrow">Decision thinking</p>
           <h2 className="cs-h2">Make the number fixable the moment it’s seen</h2>
 
-          <div className="cs-callout" style={{ marginBottom: "1.6rem" }}>
-            <p className="cs-callout__label">HMW — broad</p>
-            <p className="cs-callout__quote">
-              How might we design a credit product for people who <b>avoid</b> credit products?
-            </p>
-          </div>
-          <div className="cs-callout">
-            <p className="cs-callout__label">HMW — narrow</p>
-            <p className="cs-callout__quote">
-              How might the score always arrive with its cause and the next payment, so seeing it feels fixable?
-            </p>
+          {/* the question, narrowed: broad framing first, the one I designed for second */}
+          <div className="cc-hmw">
+            <div className="cc-hmw__step cc-hmw__step--broad">
+              <p className="cc-hmw__k">How might we, broad</p>
+              <p className="cc-hmw__q">How might we design a credit product for people who <em>avoid</em> credit products?</p>
+            </div>
+            <p className="cc-hmw__arrow" aria-hidden="true"><span />narrowed to<span /></p>
+            <div className="cc-hmw__step cc-hmw__step--narrow">
+              <p className="cc-hmw__k">How might we, narrow</p>
+              <p className="cc-hmw__q">How might the score always arrive with <em>its cause and the next payment</em>, so seeing it feels fixable?</p>
+            </div>
           </div>
 
           <h3 className="cs-h3">The four principles I prioritised</h3>
-          <div className="cs-principles">
-            {principles.map((t) => <span key={t} className="cs-principle">{t}</span>)}
-          </div>
+          <ol className="cc-princ">
+            {principles.map((p, i) => (
+              <li key={p.t} className="cc-princ__card">
+                <span className="cc-princ__n" aria-hidden="true">{i + 1}</span>
+                <p className="cc-princ__t">{p.t}</p>
+                <p className="cc-princ__w"><span>On Home</span>{p.where}</p>
+              </li>
+            ))}
+          </ol>
 
           <h3 className="cs-h3">Persona → Home content mapping</h3>
           <p className="cs-lead cs-lead--sm">
@@ -582,13 +641,28 @@ export default function CredCareCaseStudy() {
             Every screen introduces one thing. The fear that checking lowers your score gets answered twice
             (on verify, and on its own screen) before the first number appears.
           </p>
-          <ScreenGrid items={onboarding} />
+          <CoreFlow
+            id="onboarding"
+            label="Screen recording of the live CredCare prototype: the splash, the pitch over a record, a look at sign in, Checking your score won't lower it, How we use your data, then Create your account"
+            notes={onboarding.map(({ title, cap }) => ({ title, cap }))}
+          >
+            <ScreenGrid items={onboarding} />
+          </CoreFlow>
 
           <h3 className="cs-h3">Home</h3>
           <p className="cs-lead cs-lead--sm">
             The single most re-designed screen. The day of the plan comes first, the score never appears
             without its reason, and only one payment asks for attention.
           </p>
+          <CoreFlow
+            id="home"
+            label="Screen recording of the live CredCare prototype: scrolling through home, the HDFC card lifting on hover, Pay, hold to pay, the card flipping to Paid, the receipt, and home showing the payment made"
+            notes={[
+              { title: "Home", cap: "Day of plan, score with its band, and today’s one payment." },
+              { title: fullHome.title, cap: fullHome.cap },
+              { title: "Pay HDFC credit card", cap: actionScreens[1].cap }
+            ]}
+          >
           <div className="cs-duo">
             <figure className="cs-shot">
               <img src="/case/credcare/home.webp" alt="Home" loading="lazy" decoding="async" />
@@ -607,6 +681,7 @@ export default function CredCareCaseStudy() {
               </figcaption>
             </figure>
           </div>
+          </CoreFlow>
 
           <h3 className="cs-h3">Recovery</h3>
           <p className="cs-lead cs-lead--sm">
@@ -630,34 +705,57 @@ export default function CredCareCaseStudy() {
                 <p className="cc-phase__days">{p.days}</p>
                 <p className="cc-phase__t">Phase {p.n}: {p.t}</p>
                 <p className="cc-phase__s">{p.state}</p>
-                <ul>{p.tasks.map((t) => <li key={t}>{t}</li>)}</ul>
                 <p className="cc-phase__n">{p.note}</p>
               </li>
             ))}
           </ol>
-          <ScreenGrid items={recoveryScreens} />
+          <CoreFlow
+            id="recovery"
+            label="Screen recording of the live CredCare prototype: the recovery plan, moving between the three phases, then Phase 1 and its action plan"
+            notes={recoveryScreens.map(({ title, cap }) => ({ title, cap }))}
+          >
+            <ScreenGrid items={recoveryScreens} />
+          </CoreFlow>
 
           <h3 className="cs-h3">Actions</h3>
           <p className="cs-lead cs-lead--sm">
             Prioritised, one action at a time. Money moves on a hold, not a tap, and “Remind me later” sits
             under every sheet instead of hiding.
           </p>
-          <ScreenGrid items={actionScreens} />
+          <CoreFlow
+            id="actions"
+            label="Screen recording of the live CredCare prototype: Actions, paying the HDFC card with a hold, the card flipping to Paid and the receipt, then Set up auto-pay, Dispute CIBIL error, Upload income proof and Loans and cards"
+            notes={actionScreens.map(({ title, cap }) => ({ title, cap }))}
+          >
+            <ScreenGrid items={actionScreens} />
+          </CoreFlow>
 
           <h3 className="cs-h3">Learn &amp; guides</h3>
           <p className="cs-lead cs-lead--sm">
             Metro-length reads in plain language. Guides are named for the question the user has, not the
             concept.
           </p>
-          <ScreenGrid items={learnScreens} />
-          <FullScreens items={fullLearn} />
+          <CoreFlow
+            id="learn"
+            label="Screen recording of the live CredCare prototype: Learn, filtering guides by topic, then reading The truth about minimum payments"
+            notes={[...learnScreens.map(({ title, cap }) => ({ title, cap })), ...fullLearn.slice(1).map(({ title, cap }) => ({ title: title.replace(/ — full screen$/, ""), cap }))].filter((n, i, a) => a.findIndex((m) => m.title === n.title) === i).map((n) => ({ title: n.title, cap: n.cap || (fullLearn.find((f) => f.title.startsWith(n.title))?.cap ?? "") }))}
+          >
+            <ScreenGrid items={learnScreens} />
+            <FullScreens items={fullLearn} />
+          </CoreFlow>
 
           <h3 className="cs-h3">Profile &amp; controls</h3>
           <p className="cs-lead cs-lead--sm">
             Data permissions can be switched off at any time, and the data can be downloaded or deleted
             from the same screen.
           </p>
-          <ScreenGrid items={profileScreens} />
+          <CoreFlow
+            id="profile"
+            label="Screen recording of the live CredCare prototype: Profile, Data permissions with SMS parsing switched on, Notifications, then Privacy and security"
+            notes={profileScreens.map(({ title, cap }) => ({ title, cap }))}
+          >
+            <ScreenGrid items={profileScreens} />
+          </CoreFlow>
         </section>
 
         {/* 09 Impact — testimonials + final outcome */}

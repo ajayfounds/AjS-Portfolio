@@ -32,8 +32,8 @@ export const explore: ExploreLink[] = [
   { num: "03", label: "Experience", href: "/experience" },
   { num: "04", label: "Skills", href: "/skills" },
   // Services archived for now — page kept at /services, pulled from nav. Restore when reworked.
-  { num: "05", label: "Playground", href: "/playground" },
-  { num: "06", label: "Visitor Gallery", href: "/visitor-gallery" }
+  { num: "05", label: "Playground", href: "/playground" }
+  // Visitor Gallery archived (lib/archive.ts). Restore: { num: "06", label: "Visitor Gallery", href: "/visitor-gallery" }
 ];
 
 // Playground — side builds and experiments that live on their own links.
@@ -696,3 +696,6 @@ export const seedVisitors: VisitorEntry[] = (() => {
 
 export const guestCount = 1247 + seedVisitors.length;
 
+
+// anchor for a role on the Experience page, e.g. "shyphan-ai-solutions"
+export const expSlug = (org: string) => org.split(" · ")[0].toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

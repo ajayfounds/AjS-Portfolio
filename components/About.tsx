@@ -12,8 +12,10 @@ import {
   funStack,
   funBlurb,
   journeyQuotes,
-  experience
+  experience,
+  expSlug
 } from "@/lib/data";
+import { useRouter } from "next/navigation";
 
 // "A few of my favorite things" — one category at a time, arrows cycle categories,
 // cards get a 3D coverflow tilt + idle float
@@ -149,6 +151,7 @@ function Journey() {
   const [active, setActive] = useState(0);
   const [quote, setQuote] = useState(0);
   const q = journeyQuotes[quote];
+  const router = useRouter();
   // active role first (big), the rest follow (mini) — reorder drives the FLIP
   const ordered = [experience[active], ...experience.filter((_, i) => i !== active)];
 
@@ -176,11 +179,11 @@ function Journey() {
               layout
               key={e.org}
               type="button"
-              onClick={() => setActive(realIdx)}
+              onClick={() => (isBig ? router.push(`/experience#${expSlug(e.org)}`) : setActive(realIdx))}
+              aria-label={isBig ? `${e.org.split(" · ")[0]}, ${e.role}. Open this role on the Experience page` : `Show ${e.short}, ${e.role}`}
               className={`journey__slot ${isBig ? "is-big" : "is-mini"}`}
               style={{ "--accent": e.accent, "--chip-fg": e.fg } as React.CSSProperties}
               transition={{ layout: { duration: 0.55, ease: [0.23, 1, 0.32, 1] } }}
-              aria-pressed={isBig}
             >
               {isBig ? (
                 <motion.div layout="position" className="journey__bigInner">
@@ -190,7 +193,10 @@ function Journey() {
                   <h3 className="journey__role">{e.org.split(" · ")[0]}</h3>
                   <p className="journey__sub">{e.role}</p>
                   <p className="journey__blurb">{e.blurb}</p>
-                  <span className="journey__period">{e.period}</span>
+                  <span className="journey__bigFoot">
+                    <span className="journey__period">{e.period}</span>
+                    <span className="journey__open">See the full role <span aria-hidden="true">→</span></span>
+                  </span>
                 </motion.div>
               ) : (
                 <motion.div layout="position" className="journey__miniInner">
@@ -210,36 +216,58 @@ function Journey() {
 
       <Reveal delay={0.1} className="journey__cell journey__cell--quote">
         <div className="journey__panel">
-          <div className="journey__tabs" role="tablist">
+          <div
+            className="journey__tabs" role="tablist" aria-label="Things I believe about design"
+            onKeyDown={(e) => {
+              // arrow keys move between tabs, like any tab bar
+              const n = journeyQuotes.length;
+              const next = e.key === "ArrowRight" ? (quote + 1) % n : e.key === "ArrowLeft" ? (quote - 1 + n) % n : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
+              if (next < 0) return;
+              e.preventDefault(); setQuote(next);
+              (e.currentTarget.querySelectorAll<HTMLButtonElement>("[role=tab]")[next])?.focus();
+            }}
+          >
             {journeyQuotes.map((q, i) => (
               <button
                 key={q.iconKey}
                 role="tab"
+                id={`jq-tab-${i}`}
                 aria-selected={i === quote}
-                aria-label={q.alt}
+                aria-controls="jq-panel"
+                tabIndex={i === quote ? 0 : -1}
+                title={q.alt}
                 className={`journey__tab${i === quote ? " is-active" : ""}`}
                 onClick={() => setQuote(i)}
               >
-                {i === quote && <motion.span layoutId="journey-thumb" className="journey__thumb" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+                {i === quote && <motion.span layoutId="journey-thumb" className="journey__thumb" transition={{ type: "spring", bounce: 0, duration: 0.4 }} />}
                 <span className="journey__tabIcon"><TabIcon k={q.iconKey} /></span>
+                <span className="journey__tabLabel">{q.alt}</span>
               </button>
             ))}
           </div>
-          <div className="journey__quote">
-            {/* Instant swap — no fade gap. Key change re-mounts the inner block. */}
-            <div key={q.iconKey} className="journey__quoteInner">
-              <div
-                className="journey__quoteSky"
-                aria-hidden
-                style={{ backgroundImage: `url(${q.bg})` }}
-              />
-              {/* text baked into the artwork — keep a semantic quote for a11y only */}
-              <blockquote className="journey__quoteText journey__quoteText--sr">
-                {q.lead}
-                <em>{q.emph}</em>
-                {q.tail}
-              </blockquote>
-            </div>
+          <div className="journey__quote" id="jq-panel" role="tabpanel" aria-labelledby={`jq-tab-${quote}`}>
+            {/* the sun climbs a little with each belief: the journey, drawn in the page's own tones */}
+            <svg className="jq-land" viewBox="0 0 600 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+              <circle className="jq-sun" cx={140 + quote * 105} cy={124 - quote * 20} r="24" />
+              <path className="jq-hill jq-hill--3" d="M0 168 C90 120 170 138 250 126 C340 112 420 70 600 104 V260 H0Z" />
+              <path className="jq-hill jq-hill--2" d="M0 198 C110 160 200 186 300 168 C400 150 470 132 600 150 V260 H0Z" />
+              <path className="jq-path" d="M330 260 C340 236 300 226 318 210 C336 194 380 196 372 180" />
+              <path className="jq-hill jq-hill--1" d="M0 232 C120 206 230 226 330 216 C440 206 520 196 600 206 V260 H0Z" />
+            </svg>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.figure
+                key={q.iconKey} className="jq-body"
+                initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -6, filter: "blur(4px)" }}
+                transition={{ duration: 0.32, ease: [0.23, 1, 0.32, 1] }}
+              >
+                <blockquote className="jq-text">
+                  {q.lead}<em>{q.emph}</em>{q.tail}
+                </blockquote>
+              </motion.figure>
+            </AnimatePresence>
+            <p className="jq-count" aria-hidden="true">{quote + 1} of {journeyQuotes.length}</p>
           </div>
         </div>
       </Reveal>

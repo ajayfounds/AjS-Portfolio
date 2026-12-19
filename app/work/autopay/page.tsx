@@ -238,10 +238,10 @@ const screens = [
 ];
 
 const metrics = [
-  { id: "Metric 1", dir: "down", t: "Disputes on AutoPay debits, per 10,000 active AutoPays", base: "Baseline: a bank partner's dispute log. Not known to me", ev: "E6" },
-  { id: "Metric 2", dir: "up", t: "Stops followed within 7 days by I've cancelled it already, or by opening Youtube", base: "Baseline: nothing to compare with" },
-  { id: "Metric 3", dir: "up", t: "Debit receipts where the person opened the AutoPay within 24 hours", base: "Baseline: no link exists today" },
-  { id: "Metric 4", dir: "watch", t: "Trial approvals where the charge dates were on screen at the PIN", base: "For context only" }
+  { id: "Metric 1", role: "North Star · lagging", dir: "down", t: "Disputes on AutoPay debits, per 10,000 active AutoPays", base: "Baseline: a bank partner's dispute log. Not known to me", ev: "E6" },
+  { id: "Metric 2", role: "Input metric · leading", dir: "up", t: "Stops followed within 7 days by I've cancelled it already, or by opening Youtube", base: "Baseline: nothing to compare with" },
+  { id: "Metric 3", role: "Input metric · leading", dir: "up", t: "Debit receipts where the person opened the AutoPay within 24 hours", base: "Baseline: no link exists today" },
+  { id: "Metric 4", role: "Context metric", dir: "watch", t: "Trial approvals where the charge dates were on screen at the PIN", base: "For context only" }
 ];
 
 const DIR_GLYPH: Record<string, string> = { down: "↓", up: "↑", watch: "~" };
@@ -360,7 +360,33 @@ export default function AutoPayPage() {
         {/* 01 — Problem and scope */}
         <section className="cs-sec" id="s-overview">
           <p className="cs-eyebrow">Problem and scope</p>
-          <h2 className="cs-h2">Four jobs the person does alone</h2>
+          <h2 className="cs-h2">People can&apos;t tell what an AutoPay will charge, or whether stopping it worked</h2>
+          <p className="cs-lead ap-problem__s">
+            A UPI AutoPay often starts as a ₹1 or ₹2 trial and becomes ₹699 a month, in one complaint on the same day.
+            The approval screen shows the cap, not when the real charge starts. And when people stop it, the app
+            revokes the bank&apos;s permission but says nothing about the merchant&apos;s plan, so many believe
+            they&apos;ve cancelled when the plan can still bill them. <Ev ids="E7, E10" /> <Tag k="hyp">Hypothesis</Tag>
+          </p>
+          <dl className="ap-frame">
+            <div>
+              <dt>Who it&apos;s for</dt>
+              <dd>Anyone managing a UPI AutoPay in PhonePe: a trial they forgot about, a monthly subscription, or a SIP, insurance premium or loan EMI they must not stop by mistake.</dd>
+            </div>
+            <div>
+              <dt>Job to be done</dt>
+              <dd>&ldquo;When a charge I didn&apos;t expect shows up, I want to see what I agreed to and stop the right thing, so I&apos;m never charged again for something I thought I&apos;d cancelled.&rdquo;</dd>
+            </div>
+            <div>
+              <dt>Design question</dt>
+              <dd>How might we show what an AutoPay will really charge before the PIN, and say honestly what a stop changes and what it doesn&apos;t?</dd>
+            </div>
+            <div>
+              <dt>Why it matters</dt>
+              <dd>A trial that quietly rolls into a paid plan is what designers call &ldquo;forced continuity&rdquo;, a known dark pattern. The answer here isn&apos;t blocking trials. It&apos;s making the charge and the stop easy to read.</dd>
+            </div>
+          </dl>
+
+          <h3 className="cs-h3">Four jobs the person does alone</h3>
 
           <ol className="ap-jobs">
             {jobs.map((j, i) => (
@@ -771,11 +797,16 @@ export default function AutoPayPage() {
           <p className="cs-eyebrow">How impact would be measured</p>
           <h2 className="cs-h2">How I&apos;d know it worked</h2>
           <p className="ap-unmeasured">Nothing here has been measured</p>
+          <p className="cs-lead ap-metrics__why">
+            One North Star metric the redesign has to move, two leading input metrics that show early whether it&apos;s
+            working, one context metric, and a guardrail so the fix doesn&apos;t quietly break the AutoPays people rely on.
+          </p>
 
           <ul className="ap-metrics">
             {metrics.map((m) => (
               <li key={m.id} className={`ap-card ap-metric ap-metric--${m.dir}`}>
                 <span className="ap-tag ap-tag--id">{m.id}</span>
+                <span className="ap-metric__role">{m.role}</span>
                 <span className="ap-metric__dir" aria-label={DIR_LABEL[m.dir]}>{DIR_GLYPH[m.dir]}</span>
                 <p className="ap-metric__t">{m.t}</p>
                 <p className="ap-metric__b">{m.base} {m.ev && <Ev ids={m.ev} />}</p>
@@ -784,7 +815,7 @@ export default function AutoPayPage() {
           </ul>
 
           <div className="ap-card ap-guard">
-            <span className="ap-tag ap-tag--id">Guardrail</span>
+            <span className="ap-tag ap-tag--id">Guardrail metric</span>
             <p className="ap-guard__t">Accidental stops on locked AutoPays</p>
             <p className="ap-guard__d">Track stops on SIPs, insurance premiums and loan EMIs for the first 30 days. If they rise more than 10% against the control group, pause the rollout and look at the list screen first.</p>
             <Tag k="asm">Assumption · 10% threshold</Tag>

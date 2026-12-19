@@ -2,7 +2,7 @@
 
 import Reveal from "./Reveal";
 import Logo from "./Logo";
-import { experience } from "@/lib/data";
+import { experience, expSlug } from "@/lib/data";
 
 export default function Experience() {
   return (
@@ -13,7 +13,7 @@ export default function Experience() {
 
       <ul className="exp__list">
         {experience.map((job, i) => (
-          <Reveal as="li" key={job.role + job.period} className="exp__item" delay={i * 0.05}>
+          <Reveal as="li" key={job.role + job.period} id={expSlug(job.org)} className="exp__item" delay={i * 0.05}>
             <div className="exp__meta" style={{ "--accent": job.accent } as React.CSSProperties}>
               <div className="exp__metaTop">
                 <span className="exp__logo">

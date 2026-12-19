@@ -7,3 +7,7 @@ const rcSerif = Libre_Baskerville({ subsets: ["latin", "latin-ext"], weight: ["4
 const rcSans = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-rc-text", display: "swap" });
 
 export const rcTheme = `cs--rc ${rcSerif.variable} ${rcSans.variable}`;
+// the same look for the sidebar pages (About, Experience, Skills, Playground)
+export const rcPage = `rc-page ${rcSerif.variable} ${rcSans.variable}`;
+// just the font variables, for chrome that sits outside those pages (the entry loader)
+export const rcFontVars = `${rcSerif.variable} ${rcSans.variable}`;

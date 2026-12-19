@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Montserrat } from "next/font/google";
 import CaseStudyLayout, { type Toc } from "@/components/CaseStudyLayout";
+import { rcFontVars } from "@/lib/rcFonts";
 import C24Bar from "@/components/C24Bar";
 import InViewOnce from "@/components/InViewOnce";
 import type { CSSProperties } from "react";
@@ -194,8 +195,9 @@ const Dots = ({ n, of, label }: { n: number; of: number; label: string }) => (
 const v = (o: Record<string, string | number>) => o as CSSProperties;
 
 export default function Cars24CaseStudy() {
+  // Rachel shell only: grain page and plain rail; the case study itself keeps its own type and colour
   return (
-    <CaseStudyLayout toc={TOC} accent={ACCENT}>
+    <CaseStudyLayout toc={TOC} accent={ACCENT} className={`cs--rcshell ${rcFontVars}`}>
       <div className={`c24 ${montserrat.variable}`}>
         <section className="cs-hero cs-hero--video">
           <img

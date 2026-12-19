@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import AskLLM from "./AskLLM";
 import ProjectDock from "./ProjectDock";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -161,6 +162,7 @@ export default function CaseStudyLayout({
         </div>
       </aside>
       <div className="cs__body">{children}</div>
+      <AskLLM />
 
       <ProjectDock />
 

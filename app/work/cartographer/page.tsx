@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import CaseStudyLayout, { type Toc } from "@/components/CaseStudyLayout";
+import { rcTheme } from "@/lib/rcFonts";
 
 export const metadata: Metadata = {
   title: "The Cartographer — a 3D browser game built with Claude · Ajay Srivastava",
@@ -50,7 +51,7 @@ const zones = [
 
 export default function CartographerCaseStudy() {
   return (
-    <CaseStudyLayout toc={TOC} accent={ACCENT}>
+    <CaseStudyLayout toc={TOC} accent={ACCENT} className={rcTheme}>
       <section className="cs-hero cs-hero--video">
         <img
           className="cs-hero__video"
@@ -113,14 +114,15 @@ export default function CartographerCaseStudy() {
         <p className="cs-eyebrow">How I built it</p>
         <h2 className="cs-h2">I set the direction, Claude wrote the game</h2>
 
-        <div className="cs-impact cs-impact--pair">
-          <div className="cs-impact__card cs-impact__card--accent">
-            <span className="cs-impact__k">What I did</span>
-            <ul className="cs-bullets cs-bullets--sm">{mine.map((t) => <li key={t}>{t}</li>)}</ul>
+        {/* stacked, one role per row: what I did first, then what Claude did */}
+        <div className="ct-who">
+          <div className="ct-who__row ct-who__row--me">
+            <p className="ct-who__k">What I did</p>
+            <ul className="ct-who__list">{mine.map((t) => <li key={t}>{t}</li>)}</ul>
           </div>
-          <div className="cs-impact__card">
-            <span className="cs-impact__k">What Claude did</span>
-            <ul className="cs-bullets cs-bullets--sm">{claudes.map((t) => <li key={t}>{t}</li>)}</ul>
+          <div className="ct-who__row">
+            <p className="ct-who__k">What Claude did</p>
+            <ul className="ct-who__list">{claudes.map((t) => <li key={t}>{t}</li>)}</ul>
           </div>
         </div>
 

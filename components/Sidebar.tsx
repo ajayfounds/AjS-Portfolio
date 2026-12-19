@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import VisitorCardButton from "./VisitorCardButton";
+import { ARCHIVED } from "@/lib/archive";
 import { site, explore, outbound } from "@/lib/data";
 import type { Outbound } from "@/lib/data";
 
@@ -186,7 +187,7 @@ export default function Sidebar() {
           <Widget className="sb-id">
             <div className="sb-id__row">
               <span className="sb-id__mark">
-                <Image src="/face-mark.webp" alt="Ajay Srivastava, drawn as a cartoon face" width={64} height={64} priority unoptimized />
+                <Image src="/face-mark.webp" alt="Ajay Srivastava, drawn as a cartoon face" width={84} height={84} priority unoptimized />
               </span>
               <p className="sb-status">
                 <i aria-hidden />
@@ -300,9 +301,11 @@ export default function Sidebar() {
           </Widget>
 
           {/* 6 · Visitor card */}
-          <div className="sb-w sb-visitor">
-            <VisitorCardButton />
-          </div>
+          {!ARCHIVED.visitorGallery && (
+            <div className="sb-w sb-visitor">
+              <VisitorCardButton />
+            </div>
+          )}
         </div>
       </aside>
     </>

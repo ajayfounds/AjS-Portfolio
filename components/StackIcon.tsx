@@ -1,6 +1,23 @@
 // Small, simplified marks for the tools in "my current stack".
 // Deliberately schematic (not exact brand artwork) — just enough to be recognisable.
+// Real brand marks for the tools, from each brand's own artwork
+// (Figma from figma.com; Claude, OpenAI, Perplexity, Notion from Lobe Icons, MIT;
+// Miro from the Iconify "logos" set). Files live in /public/logos.
+const BRAND: Record<string, { src: string; label: string }> = {
+  claude: { src: "/logos/claude.svg", label: "Claude" },
+  openai: { src: "/logos/chatgpt.svg", label: "ChatGPT" },
+  figma: { src: "/logos/figma.svg", label: "Figma" },
+  notion: { src: "/logos/notion.svg", label: "Notion" },
+  miro: { src: "/logos/miro.svg", label: "Miro" },
+  perplexity: { src: "/logos/perplexity.svg", label: "Perplexity" }
+};
+
 export default function StackIcon({ name }: { name: string }) {
+  const brand = BRAND[name];
+  if (brand) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img className="stack__logo" src={brand.src} alt="" width={20} height={20} loading="lazy" decoding="async" />;
+  }
   switch (name) {
     case "claude":
       return (
