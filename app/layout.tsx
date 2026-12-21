@@ -19,9 +19,11 @@ const clash = localFont({
   display: "swap"
 });
 
+// Inter as one variable font (all weights 100–900). Asking Google for fixed
+// weights sometimes returns extensionless /l/font?kit= files, which crash
+// next/font's loader at build time; the variable font always comes as woff2.
 const inter = Inter({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
   variable: "--font-inter",
   display: "swap"
 });

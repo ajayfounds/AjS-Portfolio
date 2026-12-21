@@ -142,6 +142,9 @@ export default function Loader() {
         timer = window.setTimeout(() => {
           setPhase("lift");
           root.classList.add("ld-reveal");
+          // pages can start their entrance as the sheet lifts
+          (window as Window & { __ldLift?: boolean }).__ldLift = true;
+          window.dispatchEvent(new Event("ld:lift"));
           timer = window.setTimeout(() => {
             setPhase("gone"); root.classList.remove("ld-on", "ld-reveal");
             // tell the background loader it can start on the other pages

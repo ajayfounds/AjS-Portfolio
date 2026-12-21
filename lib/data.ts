@@ -42,10 +42,19 @@ export type PlayLink = {
   title: string;
   desc: string;
   href: string;
-  tag?: string; // short kind label, e.g. "Prototype", "Tool", "Game"
+  tag?: string;   // short kind label, e.g. "Prototype", "Tool", "Game"
+  img?: string;   // 16:10 screenshot in /public/play
+  color?: string; // the project's own colour, used for its tape and hover glow
 };
 
-export const playground: PlayLink[] = [];
+export const playground: PlayLink[] = [
+  { title: "Product design field guide", desc: "301 product terms in plain words, with a drill to practise them.", href: "https://metrixxlr8.vercel.app", tag: "Tool", img: "/play/field-guide.webp", color: "#2f6b45" },
+  { title: "The Cartographer", desc: "A quiet browser game about finishing someone else’s map.", href: "https://theoldtales.vercel.app/", tag: "Game", img: "/play/cartographer.webp", color: "#c8862f" },
+  { title: "Zap", desc: "A landing page with a 3D mascot you can poke.", href: "https://claude.ai/artifact/Pjj4RpmHnedzFo5XjEmtmu", tag: "Landing page", img: "/play/zap.webp", color: "#0a5cff" },
+  { title: "Wayfare", desc: "Pin the places you went and read the trip back on a globe.", href: "https://claude.ai/artifact/QdEg6PccRd9KmW5JVTxv7c", tag: "Web app", img: "/play/wayfare.webp", color: "#b9472f" },
+  { title: "Layali", desc: "Dubai stays, where the city turns from day to night as you scroll.", href: "https://claude.ai/artifact/1hXgoc6QcZTjPuFGjz7ET3", tag: "Website", img: "/play/layali.webp", color: "#2b2577" },
+  { title: "Link Adda", desc: "A link-in-bio page that shows who’s visiting, live.", href: "https://linkadda.vercel.app/", tag: "Web app", img: "/play/link-adda.webp", color: "#e0b400" }
+];
 
 export type Outbound = { label: string; href: string; icon: "email" | "linkedin" | "behance" | "x" | "instagram" };
 
