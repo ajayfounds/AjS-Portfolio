@@ -7405,8 +7405,10 @@ body:has(.cs--rcshell) .layout__body, .cs.cs--rcshell { background: transparent;
 
 /* ============================================================
    UBER AUTO — fare clarity at the curb (/work/uber-auto)
-   The artifact's slides and board are drawn as designed; this only frames
-   them. Figtree everywhere, Base colours, the canvas grey behind the boards.
+   and MAKEMYTRIP — arrival assurance (/work/makemytrip)
+   The artifacts' boards are drawn as designed; this only frames them, in each
+   artifact's own type and colours. The --ub-* values are Uber's (Figtree, Base);
+   .mt-page sets its own (Lato, Cosmos) at the end.
 ============================================================ */
 @font-face {
   font-family: Figtree; font-style: normal; font-weight: 300 900; font-display: swap;
@@ -7418,69 +7420,136 @@ body:has(.cs--rcshell) .layout__body, .cs.cs--rcshell { background: transparent;
   src: url(/fonts/figtree-latin.woff2) format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-body:has(.ub-page) { --bg: #F3F3F3; background-color: #F3F3F3; background-image: none; }
-.cs--rc.ub-page { --font-rc-text: Figtree; --font-rc-display: Figtree; }
-.cs--rc.ub-page .cs__rail { --cs-ink: #000000; --cs-body: #4B4B4B; }
-.cs--rc.ub-page .cs__toc-link { color: #5E5E5E; }
-.cs--rc.ub-page .cs__toc-link:hover { color: #000000; }
+body:has(.ub-page) {
+  --ub-font: Figtree; --ub-bg: #F3F3F3; --ub-ink: #000000; --ub-text: #4B4B4B; --ub-soft: #5E5E5E;
+  --ub-focus: #276EF1; --ub-link: #175BCC; --ub-mid: 500; --ub-head: 700; --ub-track: -.03em;
+  --bg: var(--ub-bg); background-color: var(--ub-bg); background-image: none;
+}
+.cs--rc.ub-page { --font-rc-text: var(--ub-font); --font-rc-display: var(--ub-font); }
+.cs--rc.ub-page .cs__rail { --cs-ink: var(--ub-ink); --cs-body: var(--ub-text); }
+.cs--rc.ub-page .cs__toc-link { color: var(--ub-soft); }
+.cs--rc.ub-page .cs__toc-link:hover { color: var(--ub-ink); }
 .cs--rc.ub-page .cs__toc-link.is-active { color: var(--cs-accent); }
 .cs--rc.ub-page .cs__body > .ub.ub {
-  --cs-ink: #000000; --cs-body: #4B4B4B; --cs-muted: #5E5E5E;
+  --cs-ink: var(--ub-ink); --cs-body: var(--ub-text); --cs-muted: var(--ub-soft);
   --cs-hairline: rgba(0, 0, 0, .12); --cs-hairline-soft: rgba(0, 0, 0, .06); --cs-rule: rgba(0, 0, 0, .1);
-  font-family: Figtree, system-ui, sans-serif; color: #4B4B4B;
+  font-family: var(--ub-font), system-ui, sans-serif; color: var(--ub-text);
 }
 .ub .cs-title { margin-top: clamp(2rem, 4vw, 3rem); scroll-margin-top: 1.5rem; }
-.cs--rc.ub-page .cs__body > .ub.ub .cs-title__h { font-weight: 700; letter-spacing: -.03em; line-height: 1.08; font-size: clamp(2rem, 4.2vw, 3rem); color: #000000; }
-.cs--rc.ub-page .cs__body > .ub.ub .cs-title__lead { color: #4B4B4B; font-size: 1.125rem; line-height: 1.6; }
-.cs--rc.ub-page .cs__body > .ub.ub .cs-tag { color: #4B4B4B; border-color: rgba(0, 0, 0, .14); font-weight: 500; }
-.cs--rc.ub-page .cs__body > .ub.ub .cs-meta__k { color: #5E5E5E; }
-.cs--rc.ub-page .cs__body > .ub.ub .cs-meta__v { color: #000000; }
-.cs--rc.ub-page .cs__body > .ub.ub .cs-eyebrow { color: #4B4B4B; font-weight: 500; font-size: var(--fs-sm); margin-bottom: 1rem; }
-.ub-disclaim { margin-top: 1rem; max-width: 64ch; font-size: var(--fs-sm); line-height: 1.55; color: #5E5E5E; }
+.cs--rc.ub-page .cs__body > .ub.ub .cs-title__h { font-weight: var(--ub-head); letter-spacing: var(--ub-track); line-height: 1.08; font-size: clamp(2rem, 4.2vw, 3rem); color: var(--ub-ink); }
+.cs--rc.ub-page .cs__body > .ub.ub .cs-title__lead { color: var(--ub-text); font-size: 1.125rem; line-height: 1.6; }
+.cs--rc.ub-page .cs__body > .ub.ub .cs-tag { color: var(--ub-text); border-color: rgba(0, 0, 0, .14); font-weight: var(--ub-mid); }
+.cs--rc.ub-page .cs__body > .ub.ub .cs-meta__k { color: var(--ub-soft); }
+.cs--rc.ub-page .cs__body > .ub.ub .cs-meta__v { color: var(--ub-ink); }
+.cs--rc.ub-page .cs__body > .ub.ub .cs-eyebrow { color: var(--ub-text); font-weight: var(--ub-mid); font-size: var(--fs-sm); margin-bottom: 1rem; }
+.ub .cs-tags { flex-wrap: wrap; }
+.ub .cs-tag { white-space: nowrap; }
+.ub-disclaim { margin-top: 1rem; max-width: 64ch; font-size: var(--fs-sm); line-height: 1.55; color: var(--ub-soft); }
 .ub .ub-sec { padding: clamp(2.25rem, 4.5vw, 3.5rem) 0; border-top: 1px solid rgba(0, 0, 0, .1); }
 .ub-stack { display: grid; gap: clamp(1rem, 2.4vw, 1.75rem); }
 
-/* a slide: the 1920 x 1080 board, scaled to the column by container width */
+/* a board at its drawn size (--bw x --bh), scaled to the column by container width */
 .ub-slide { position: relative; margin: 0; }
 .ub-slide__hit { cursor: zoom-in; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 8px 28px -14px rgba(0, 0, 0, .18); }
-.ub-slide__frame { position: relative; container-type: inline-size; aspect-ratio: 1920 / 1080; overflow: hidden; background: #FFFFFF; }
+.ub-slide__frame { position: relative; container-type: inline-size; aspect-ratio: var(--bw, 1920) / var(--bh, 1080); overflow: hidden; background: #FFFFFF; }
 .ub-slide__in {
-  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0;
-  transform: scale(var(--ub-s, tan(atan2(100cqw, 1920px))));
+  position: absolute; left: 0; top: 0; width: calc(var(--bw, 1920) * 1px); height: calc(var(--bh, 1080) * 1px); transform-origin: 0 0;
+  transform: scale(var(--ub-s, tan(atan2(100cqw, calc(var(--bw, 1920) * 1px)))));
 }
 .ub-slide__in a { color: #276EF1; }
 .ub-slide__in a:hover { color: #175BCC; }
 .ub-slide__open {
   position: absolute; right: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 6px;
   min-height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(0, 0, 0, .78); color: #FFFFFF;
-  font: 500 13px/1 Figtree, system-ui, sans-serif; cursor: pointer; opacity: 0; transition: opacity .2s ease, background-color .2s ease;
+  font: var(--ub-mid) 13px/1 var(--ub-font), system-ui, sans-serif; cursor: pointer; opacity: 0; transition: opacity .2s ease, background-color .2s ease;
 }
 .ub-slide:hover .ub-slide__open, .ub-slide__open:focus-visible { opacity: 1; }
 .ub-slide__open:hover { background: #000000; }
-.ub-slide__open:focus-visible { outline: 3px solid #276EF1; outline-offset: 2px; }
+.ub-slide__open:focus-visible { outline: 3px solid var(--ub-focus); outline-offset: 2px; }
 @media (hover: none), (max-width: 720px) { .ub-slide__open { opacity: 1; } }
 
 /* full-size viewer */
 .ub-view { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; background: rgba(20, 20, 20, .94); }
 .ub-view__bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; color: #FFFFFF; }
-.ub-view__t { flex: 1; min-width: 0; font: 500 15px/1.3 Figtree, system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ub-view__btn { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: #FFFFFF; color: #000000; font: 500 15px/1 Figtree, system-ui, sans-serif; cursor: pointer; }
+.ub-view__t { flex: 1; min-width: 0; font: var(--ub-mid) 15px/1.3 var(--ub-font), system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ub-view__btn { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: #FFFFFF; color: #000000; font: var(--ub-mid) 15px/1 var(--ub-font), system-ui, sans-serif; cursor: pointer; }
 .ub-view__btn:hover { background: #E8E8E8; }
-.ub-view__btn:focus-visible { outline: 3px solid #276EF1; outline-offset: 2px; }
+.ub-view__btn:focus-visible { outline: 3px solid var(--ub-focus); outline-offset: 2px; }
 .ub-view__stage { flex: 1; min-height: 0; display: grid; place-items: center; padding: 0 16px 16px; overflow: auto; overscroll-behavior: contain; }
-.ub-view__slide { width: min(100%, calc((100dvh - 84px) * 16 / 9)); }
+.ub-view__slide { width: min(100%, calc((100dvh - 84px) * var(--bw, 1920) / var(--bh, 1080))); }
 .ub-view__stage.is-big { place-items: start; }
-.ub-view__stage.is-big .ub-view__slide { width: max(100%, calc((100dvh - 84px) * 16 / 9)); }
+.ub-view__stage.is-big .ub-view__slide { width: max(100%, calc((100dvh - 84px) * var(--bw, 1920) / var(--bh, 1080))); }
 
-/* the eight-screen board, in its own frame so it plays exactly as exported */
-.ub-board { position: relative; height: clamp(560px, 46vw, 760px); border-radius: 6px; overflow: hidden; background: #F3F3F3; box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 8px 28px -14px rgba(0, 0, 0, .18); }
+/* a screen board, in its own frame so it plays exactly as exported */
+.ub-board { position: relative; height: clamp(560px, 46vw, 760px); border-radius: 6px; overflow: hidden; background: var(--ub-bg); box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 8px 28px -14px rgba(0, 0, 0, .18); }
 .ub-board iframe { display: block; width: 100%; height: 100%; border: 0; }
-.ub-note { margin-top: .9rem; font-size: var(--fs-sm); color: #5E5E5E; }
-.ub-note a { color: #175BCC; text-decoration: underline; text-underline-offset: 3px; }
+.cs--rc.ub-page .cs__body > .ub.ub .ub-note { margin-top: .9rem; font-size: var(--fs-sm); color: var(--ub-soft); }
+.ub-note a { color: var(--ub-link); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 720px) { .ub-board { height: min(82svh, 760px); } }
 
 /* phones: the open control sits under the slide, never on it */
 @media (max-width: 720px) {
-  .ub-slide__open { position: static; margin-top: 10px; min-height: 32px; padding: 0; background: transparent; color: #175BCC; font-size: 14px; }
-  .ub-slide__open:hover { background: transparent; color: #000000; }
+  .ub-slide__open { position: static; margin-top: 10px; min-height: 32px; padding: 0; background: transparent; color: var(--ub-link); font-size: 14px; }
+  .ub-slide__open:hover { background: transparent; color: var(--ub-ink); }
+}
+
+/* MakeMyTrip: Lato and the Cosmos values the artifact uses */
+@font-face {
+  font-family: Lato; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(/fonts/lato-400-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: Lato; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(/fonts/lato-400-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: Lato; font-style: normal; font-weight: 700; font-display: swap;
+  src: url(/fonts/lato-700-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: Lato; font-style: normal; font-weight: 700; font-display: swap;
+  src: url(/fonts/lato-700-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: Lato; font-style: normal; font-weight: 900; font-display: swap;
+  src: url(/fonts/lato-900-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: Lato; font-style: normal; font-weight: 900; font-display: swap;
+  src: url(/fonts/lato-900-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+body:has(.mt-page) {
+  --ub-font: Lato; --ub-bg: #F5F5F5; --ub-ink: #0A0A0A; --ub-text: #525252; --ub-soft: #525252;
+  --ub-focus: #0088FF; --ub-link: #0868C5; --ub-mid: 700; --ub-head: 900; --ub-track: -.015em;
+}
+.mt-boards { display: grid; gap: clamp(1.75rem, 3.2vw, 2.5rem); }
+
+/* problem statement: a white panel like the boards, with the navy band below */
+.mt-prob { container: mtprob / inline-size; border-radius: 6px; overflow: hidden; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 8px 28px -14px rgba(0, 0, 0, .18); }
+.mt-prob__top { padding: 24px 20px 28px; }
+.cs--rc.ub-page .cs__body > .ub.ub .mt-prob__s { margin: 0; max-width: 30em; font-size: 1.5rem; font-weight: 900; line-height: 1.25; letter-spacing: -.015em; color: #0A0A0A; text-wrap: pretty; }
+.mt-prob__src { margin-top: 10px; font-size: 1rem; line-height: 1.5; color: #525252; }
+.mt-prob__scenes { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 28px; }
+.mt-prob__art { display: block; width: 100%; height: auto; border-radius: 10px; }
+.mt-prob__k { margin-bottom: 10px; font-size: .9375rem; font-weight: 700; line-height: 1.4; color: #525252; }
+.cs--rc.ub-page .cs__body > .ub.ub .mt-prob__t { margin: 14px 0 0; font-size: 1.125rem; font-weight: 900; line-height: 1.35; letter-spacing: 0; color: #0A0A0A; }
+.mt-prob__d { margin-top: 2px; font-size: 1rem; line-height: 1.5; color: #0A0A0A; text-wrap: pretty; }
+.mt-prob__band { display: grid; gap: 24px; padding: 24px 20px 28px; background: #0E365D; color: #FFFFFF; }
+.mt-prob__bk { font-size: 1rem; font-weight: 700; line-height: 1.4; color: #D6F3FF; }
+.mt-prob__hmw { margin-top: 8px; font-size: 1.25rem; font-weight: 900; line-height: 1.35; text-wrap: pretty; }
+.mt-prob__aims { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; font-size: 1.0625rem; line-height: 1.45; }
+.cs--rc.ub-page .cs__body > .ub.ub .mt-prob__aims b { color: #FFFFFF; font-weight: 900; }
+@container mtprob (min-width: 620px) {
+  .mt-prob__top { padding: 40px clamp(28px, 5cqw, 56px) 44px; }
+  .cs--rc.ub-page .cs__body > .ub.ub .mt-prob__s { font-size: clamp(1.625rem, 3.3cqw, 2.25rem); line-height: 1.2; }
+  .mt-prob__src { font-size: 1.0625rem; }
+  .mt-prob__scenes { margin-top: 32px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.6cqw, 28px); }
+  .mt-prob__band { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(28px, 5cqw, 56px); padding: 32px clamp(28px, 5cqw, 56px) 36px; }
+  .mt-prob__hmw { font-size: clamp(1.25rem, 2.5cqw, 1.625rem); line-height: 1.3; }
 }

@@ -138,7 +138,7 @@ export const projects: Project[] = [
   {
     num: "03",
     group: "thinking",
-    rank: 4,
+    rank: 5,
     name: "Payment Limbo",
     cat: "UPI Failure & Anxiety Recovery",
     tags: ["Product thinking", "Research"],
@@ -204,7 +204,7 @@ export const projects: Project[] = [
   {
     num: "06",
     group: "thinking",
-    rank: 1,
+    rank: 2,
     name: "Cars24 Sell Car",
     cat: "Automotive · Independent concept",
     tags: ["Product thinking", "Research"],
@@ -222,7 +222,7 @@ export const projects: Project[] = [
   {
     num: "07",
     group: "thinking",
-    rank: 3,
+    rank: 4,
     name: "IRCTC Refund Clarity",
     cat: "Rail · Independent concept",
     tags: ["Product thinking", "Research"],
@@ -257,7 +257,7 @@ export const projects: Project[] = [
   {
     num: "09",
     group: "thinking",
-    rank: 2,
+    rank: 3,
     name: "PhonePe AutoPay",
     cat: "Fintech · Independent concept",
     tags: ["Product thinking", "Research"],
@@ -275,7 +275,7 @@ export const projects: Project[] = [
   {
     num: "10",
     group: "thinking",
-    rank: 0,
+    rank: 1,
     name: "Uber Auto",
     cat: "Mobility · Independent concept",
     tags: ["Product thinking", "Research"],
@@ -285,6 +285,24 @@ export const projects: Project[] = [
     img: "/me/card_uber.webp",
     imgRatio: "1920 / 1080",
     desc: "In **100** recent one-star reviews, **35** were about the fare going up or the driver asking for more. **8 screens** put one itemized bill, with a reason for every change, on the rider's and the driver's phone.",
+    role: "Product Designer",
+    team: "Solo",
+    timeframe: "2026"
+  },
+  // MakeMyTrip arrival assurance — independent concept
+  {
+    num: "11",
+    group: "thinking",
+    rank: 0,
+    name: "MakeMyTrip",
+    cat: "Travel · Independent concept",
+    tags: ["Product thinking", "Research"],
+    status: "Case study",
+    href: "/work/makemytrip",
+    caseHref: "/work/makemytrip",
+    img: "/me/card_mmt.webp",
+    imgRatio: "1440 / 1040",
+    desc: "**42** public accounts of hotel stays gone wrong. In **11**, the hotel was full or cancelled the same day. **6 screens** and a support desk show what's known about the room, and who's helping when it's gone.",
     role: "Product Designer",
     team: "Solo",
     timeframe: "2026"

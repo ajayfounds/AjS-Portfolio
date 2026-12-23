@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { rcTheme } from "@/lib/rcFonts";
 import CaseStudyLayout, { type Toc } from "@/components/CaseStudyLayout";
-import Slide from "@/components/uber/Slide";
+import Slide from "@/components/BoardSlide";
 import { UBER_SLIDES } from "@/components/uber/slides";
 
 export const metadata: Metadata = {
