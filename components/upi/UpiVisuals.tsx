@@ -300,6 +300,54 @@ export function PeopleStrip({ people }: { people: { name: string; tag: string; n
   );
 }
 
+/* ── 11b. The full persona cards: photo, habits, need and opportunity ── */
+type Persona = { name: string; tag: string; img: string; w: number; h: number; intro: string; usage: string[]; failure: string[]; need: string; opp: string };
+export function PersonaCards({ people }: { people: Persona[] }) {
+  return (
+    <div className="upv-cards">
+      {people.map((p) => (
+        <article className="upv-card" key={p.name}>
+          <div className="upv-card__photo"><img src={p.img} alt={`${p.name}, ${p.tag.toLowerCase()}`} width={p.w} height={p.h} loading="lazy" decoding="async" /></div>
+          <header className="upv-card__head">
+            <h3 className="upv-card__name">{p.name}</h3>
+            <p className="upv-card__tag">{p.tag}</p>
+            <p className="upv-card__intro">{p.intro}</p>
+          </header>
+          <div className="upv-card__cols">
+            <div><h4>How they use UPI</h4><ul>{p.usage.map((t) => <li key={t}>{t}</li>)}</ul></div>
+            <div><h4>When a payment hangs</h4><ul>{p.failure.map((t) => <li key={t}>{t}</li>)}</ul></div>
+          </div>
+          <dl className="upv-card__need">
+            <div><dt>Core need</dt><dd>{p.need}</dd></div>
+            <div><dt>Design opportunity</dt><dd>{p.opp}</dd></div>
+          </dl>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+/* ── 11c. What people said, photo beside the quote ── */
+type Review = { quote: string; name: string; note?: string; meta: string; img: string; w: number; h: number };
+export function Reviews({ items }: { items: Review[] }) {
+  return (
+    <div className="upv-reviews">
+      {items.map((t) => (
+        <figure className="upv-review" key={t.name}>
+          <img src={t.img} alt={t.name} width={t.w} height={t.h} loading="lazy" decoding="async" />
+          <div className="upv-review__txt">
+            <blockquote>{t.quote}</blockquote>
+            <figcaption>
+              <span className="upv-review__name">{t.name} {t.note && <span>{t.note}</span>}</span>
+              <span className="upv-review__meta">{t.meta}</span>
+            </figcaption>
+          </div>
+        </figure>
+      ))}
+    </div>
+  );
+}
+
 /* ── 12. What people say, as bubbles ───────────────────────────── */
 export function Bubbles({ quotes, notes }: { quotes: string[]; notes: string[] }) {
   return (

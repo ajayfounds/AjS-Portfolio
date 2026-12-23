@@ -4,6 +4,7 @@ import { Libre_Baskerville, Inter, Red_Hat_Mono, IBM_Plex_Sans } from "next/font
 import { GeistMono } from "geist/font/mono";
 import { rcTheme } from "@/lib/rcFonts";
 import CaseStudyLayout, { type Toc } from "@/components/CaseStudyLayout";
+import ProtoFlow from "@/components/ProtoFlow";
 import InViewOnce from "@/components/InViewOnce";
 
 export const metadata: Metadata = {
@@ -33,7 +34,7 @@ const TOC: Toc[] = [
   { id: "s-evidence", num: "02", label: "What the evidence says" },
   { id: "s-journey", num: "03", label: "Today's refund journey" },
   { id: "s-why", num: "04", label: "Why it happens" },
-  { id: "s-concept", num: "05", label: "The concept" },
+  { id: "s-concept", num: "05", label: "Core flows", star: true },
   { id: "s-decisions", num: "06", label: "Decisions", star: true },
   { id: "s-before-after", num: "07", label: "Before and after" },
   { id: "s-screens", num: "08", label: "Final screens", star: true },
@@ -633,7 +634,7 @@ export default function RefundClarityCaseStudy() {
                 <div
                   key={`note-${i}`}
                   className={`irc-j__note${j.top ? " irc-j__note--top" : ""}${j.note.hyp ? " irc-j__note--hyp" : ""}`}
-                  style={v({ "--c": j.col, "--r": j.top ? 1 : 4, "--o": i * 2 + (j.top ? 0 : 1) })}
+                  style={v({ "--c": j.col, "--r": j.top ? 1 : 4, "--o": i * 2 + (j.top ? 0 : 1) , "--i": i + 1 })}
                 >
                   <p>{j.note.t}</p>
                   <Src>{j.note.s}</Src>
@@ -641,7 +642,7 @@ export default function RefundClarityCaseStudy() {
                 <div
                   key={`node-${i}`}
                   className={`irc-j${cls} ${j.top ? "irc-j--top" : "irc-j--bottom"}${j.col === 5 && j.top ? " irc-j--turn" : ""}`}
-                  style={v({ "--c": j.col, "--r": j.top ? 2 : 3, "--o": i * 2 + (j.top ? 1 : 0) })}
+                  style={v({ "--c": j.col, "--r": j.top ? 2 : 3, "--o": i * 2 + (j.top ? 1 : 0) , "--i": i + 1 })}
                 >
                   <p className="irc-j__t">{j.node.n && <span className="irc-mono irc-j__n">{j.node.n}</span>}{j.node.t}</p>
                   <p className="irc-j__d">{j.node.d}</p>
@@ -742,12 +743,50 @@ export default function RefundClarityCaseStudy() {
 
         {/* ---------------- Concept ---------------- */}
         <section className="cs-sec" id="s-concept">
-          <p className="cs-eyebrow">The concept</p>
+          <p className="cs-eyebrow">Core flows</p>
           <h2 className="cs-h2">On a late ticket, cancelling becomes the claim</h2>
           <p className="cs-lead">
             The March announcement promised refunds “upon cancellation”. The concept takes it at its word: the ticket works
             out the refund, and one action cancels and files the right claim together.
           </p>
+
+          {/* the solution, moving: the final screens wired together and recorded */}
+          <ProtoFlow
+            base="irctc" tone="rail" id="late-train"
+            title="A late train: one tap cancels and claims"
+            lead="The main path, from the ticket to the money."
+            label="Walkthrough of the Refund Clarity screens: a late ticket offering ₹2,490 back, the cancel and claim sheet, the claim with Northern Railway, the refunds list, then the approved refund"
+            notes={[
+              { t: "The ticket works it out", d: "The amount, the reason and the deadline are already there: ₹2,490, claim before 14:20." },
+              { t: "One tap cancels and claims", d: "The reason comes from the PNR and the running status. There is no separate TDR to file." },
+              { t: "It says who has the claim", d: "Northern Railway decides, usually in 7 to 45 days." },
+              { t: "Days later, a plain result", d: "Approved, itemised, and with the date the money arrives." }
+            ]}
+          />
+          <ProtoFlow
+            base="irctc" tone="rail" id="under-three-hours"
+            title="Still under three hours: waiting costs nothing"
+            lead="What happens when the train is late, but not late enough yet."
+            label="Walkthrough of the Refund Clarity screens: a ticket 2 h 18 m late, the warning that cancelling now may refund nothing, the lock screen alert when the delay passes three hours, then the ticket with the refund available"
+            notes={[
+              { t: "Not yet, and by how much", d: "The delay is shown against the threshold: 2 h 18 m of 3 h." },
+              { t: "A warning before, not after", d: "Cancelling now likely refunds ₹0, and the sheet says so before anyone commits." },
+              { t: "The app does the waiting", d: "A push and an SMS go out when the delay passes three hours." },
+              { t: "Back to one tap", d: "The alert opens the ticket with the refund ready to claim." }
+            ]}
+          />
+          <ProtoFlow
+            base="irctc" tone="rail" id="claim-by-hand"
+            title="No running status: claiming still works"
+            lead="The fallback when the data is missing, and the list that holds every refund."
+            label="Walkthrough of the Refund Clarity screens: running status unavailable, picking a reason by hand, the claim with Northern Railway, the refunds list, then a cancelled train that refunds on its own"
+            notes={[
+              { t: "No data, no guess", d: "The last update is 54 minutes old, so the app says that and makes no promise." },
+              { t: "A short list, not seventeen reasons", d: "Only the likely ones for this ticket." },
+              { t: "Every refund in one list", d: "Each one carries a sentence on where it stands." },
+              { t: "Cancelled trains refund themselves", d: "The screen says there is nothing to do, so nobody files a TDR they don’t need." }
+            ]}
+          />
 
           <div className="irc-collapse">
             <div className="irc-collapse__row">

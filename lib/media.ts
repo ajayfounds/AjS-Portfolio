@@ -5,7 +5,8 @@ export const CASE_HEROES: Record<string, string> = {
   "/work/cars24": "/me/thumbnail_cars24.png",
   "/work/refund-clarity": "/me/thumbnail_irctc.png",
   "/work/cartographer": "/me/thumbnail_cartographer.webp",
-  "/work/autopay": "/me/thumbnail_autopay.webp"
+  "/work/autopay": "/me/thumbnail_autopay.webp",
+  "/work/uber-auto": "/me/card_uber.webp"
 };
 
 const warmed = new Set<string>();

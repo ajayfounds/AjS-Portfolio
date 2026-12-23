@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { Inter, Libre_Baskerville, IBM_Plex_Mono } from "next/font/google";
 import { rcTheme } from "@/lib/rcFonts";
 import CaseStudyLayout, { type Toc } from "@/components/CaseStudyLayout";
+import ProtoFlow from "@/components/ProtoFlow";
 import InViewOnce from "@/components/InViewOnce";
+import ApArt, { type ArtKey } from "@/components/autopay/ApArt";
+import FlowMap from "@/components/autopay/FlowMap";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
@@ -29,10 +32,10 @@ const TOC: Toc[] = [
   { id: "s-evidence", num: "03", label: "Evidence" },
   { id: "s-journey", num: "04", label: "Journey today" },
   { id: "s-root", num: "05", label: "Root cause" },
-  { id: "s-flow", num: "06", label: "Concept and flow" },
+  { id: "s-flow", num: "06", label: "Core flows", star: true },
   { id: "s-decisions", num: "07", label: "Decisions", star: true },
-  { id: "s-before-after", num: "08", label: "Before and after" },
-  { id: "s-screens", num: "09", label: "Final screens", star: true },
+  { id: "s-screens", num: "08", label: "Final screens", star: true },
+  { id: "s-before-after", num: "09", label: "Before and after" },
   { id: "s-impact", num: "10", label: "Measuring impact" },
   { id: "s-next", num: "11", label: "Risks and next" }
 ];
@@ -46,19 +49,20 @@ const FACT = new Set(["E1", "E2", "E3", "E10", "E11", "E12"]);
 function Tag({ k, children }: { k: Kind; children: ReactNode }) {
   return <span className={`ap-tag ap-tag--${k}`}>{children}</span>;
 }
-// evidence ids carry their own type: published rules are filled, reports are outlined
+// evidence chips, used only on the final screens: rules are filled, reports outlined,
+// and hovering one shows the source line it points to
 function Ev({ ids }: { ids: string }) {
   return (
     <span className="ap-tags">
       {ids.split(",").map((s) => s.trim()).map((id) => (
-        <span key={id} className={`ap-tag ap-tag--${FACT.has(id) ? "fact" : "rep"}`} title={FACT.has(id) ? "Fact" : "Reported"}>Evidence {id.slice(1)}</span>
+        <span key={id} className={`ap-tag ap-tag--${FACT.has(id) ? "fact" : "rep"}`} title={`${FACT.has(id) ? "Fact" : "Reported"}: ${evidence.find((e) => e.id === id)?.t ?? ""}`}>Evidence {id.slice(1)}</span>
       ))}
     </span>
   );
 }
-function More({ label = "More context", children }: { label?: string; children: ReactNode }) {
+function More({ label = "More context", wide, children }: { label?: string; wide?: boolean; children: ReactNode }) {
   return (
-    <details className="ap-more">
+    <details className={wide ? "ap-more ap-more--wide" : "ap-more"}>
       <summary>{label}</summary>
       <div className="ap-more__body">{children}</div>
     </details>
@@ -82,34 +86,34 @@ function Icon({ d }: { d: ReactNode }) {
 /* ---------- content ---------- */
 
 const jobs = [
-  { icon: I.alert, t: "Work out what they agreed to", d: "A ₹1 trial, then ₹699 the same day", ev: "E7" },
-  { icon: I.lock, t: "Pick which thing to stop", d: "Payments sit with the bank. The plan sits with the merchant", ev: "E10" },
-  { icon: I.ext, t: "Find where to change it", d: "Only in the app that created it", ev: "E3, E4" },
-  { icon: I.dash, t: "Read what happened", d: "Cancelled says nothing about the plan", ev: "E10" }
+  { icon: I.alert, t: "Work out what they agreed to", d: "A ₹1 trial, then ₹699 the same day" },
+  { icon: I.lock, t: "Pick which thing to stop", d: "Payments sit with the bank. The plan sits with the merchant" },
+  { icon: I.ext, t: "Find where to change it", d: "Only in the app that created it" },
+  { icon: I.dash, t: "Read what happened", d: "Cancelled says nothing about the plan" }
 ];
 
 const status = [
   {
     tone: "fixed", n: 3, k: "Fixed", sub: "In every major app today",
     items: [
-      { t: "Cancel or pause with the PIN", ev: "E11" },
-      { t: "A notice 24 hours before each debit", ev: "E1" },
-      { t: "PhonePe tells the merchant about a revoke", ev: "E11" }
+      { t: "Cancel or pause with the PIN" },
+      { t: "A notice 24 hours before each debit" },
+      { t: "PhonePe tells the merchant about a revoke" }
     ]
   },
   {
     tone: "prog", n: 3, k: "In progress", sub: "Announced, not confirmed live",
     items: [
-      { t: "One app showing every mandate", ev: "E3, E4" },
-      { t: "Moving a mandate to another app", ev: "E5" },
-      { t: "Total cost shown before consent", ev: "E13" }
+      { t: "One app showing every mandate" },
+      { t: "Moving a mandate to another app" },
+      { t: "Total cost shown before consent" }
     ]
   },
   {
     tone: "open", n: 4, k: "Not fixed", sub: "What this study works on",
     items: [
-      { t: "Trial terms at approval", ev: "E7, E8" },
-      { t: "The plan still runs after a revoke", ev: "E10" },
+      { t: "Trial terms at approval" },
+      { t: "The plan still runs after a revoke" },
       { t: "Bank-confirmed vs merchant-only result", hyp: true },
       { t: "A receipt linked to its AutoPay", hyp: true }
     ]
@@ -135,25 +139,25 @@ const evidence = [
 ];
 
 const gaps = [
-  { q: "Can another app change a mandate?", d: "The circular said December 2025. Reports from June and August 2026 say it's still coming, so the screens follow the redirect and treat moving as a later version.", ev: "E3, E4, E5" },
-  { q: "What counts as a free trial?", d: "No rule defines a trial that starts with a ₹1 or ₹2 debit. The approval screen is the only place the terms can be made plain.", ev: "E7, E12" },
-  { q: "Why no reminder before a trial converts?", d: "The 24-hour notice comes before every debit. Nothing asks for one before a trial turns into a paid plan, which is when people get caught.", ev: "E1, E7" },
-  { q: "What if there's no PIN to give?", d: "Withdrawing needs authentication. With the linked account closed there's nothing to authenticate with, and I found no rule for that case.", ev: "E1, E15" }
+  { q: "Can another app change a mandate?", d: "The circular said December 2025. Reports from June and August 2026 say it's still coming, so the screens follow the redirect and treat moving as a later version." },
+  { q: "What counts as a free trial?", d: "No rule defines a trial that starts with a ₹1 or ₹2 debit. The approval screen is the only place the terms can be made plain." },
+  { q: "Why no reminder before a trial converts?", d: "The 24-hour notice comes before every debit. Nothing asks for one before a trial turns into a paid plan, which is when people get caught." },
+  { q: "What if there's no PIN to give?", d: "Withdrawing needs authentication. With the linked account closed there's nothing to authenticate with, and I found no rule for that case." }
 ];
 
-type Step = { n: number; t: string; d: string; ev?: string; hyp?: boolean; f?: string; ft?: string; money?: string };
+type Step = { n: number; t: string; d: string; hyp?: boolean; f?: string; ft?: string; money?: string };
 const steps: Step[] = [
-  { n: 1, t: "Starts a ₹2 trial", d: "In the Youtube app, picks UPI AutoPay", ev: "E7, E12", money: "₹2" },
+  { n: 1, t: "Starts a ₹2 trial", d: "In the Youtube app, picks UPI AutoPay", money: "₹2" },
   { n: 2, t: "Approves with the PIN", d: "Sees Youtube's company name and up to ₹699, monthly", hyp: true, f: "Fail 1", ft: "The cap reads like the price. The start date of the ₹699 isn't the first thing on screen" },
-  { n: 3, t: "Deletes the Youtube app", d: "Decides the shows aren't worth it", ev: "E9", f: "Fail 2", ft: "Thinks the payments stop. The mandate sits with the bank and stays active" },
-  { n: 4, t: "Bank SMS, a day before", d: "Lands among OTPs and offers. Read? Unknown", ev: "E1" },
+  { n: 3, t: "Deletes the Youtube app", d: "Decides the shows aren't worth it", f: "Fail 2", ft: "Thinks the payments stop. The mandate sits with the bank and stays active" },
+  { n: 4, t: "Bank SMS, a day before", d: "Lands among OTPs and offers. Read? Unknown" },
   { n: 5, t: "₹699 goes out", d: "Finds the debit, taps Report a problem", hyp: true, f: "Fail 3", ft: "The receipt doesn't link to the AutoPay, so a dispute is the only way forward", money: "₹699" },
-  { n: 6, t: "Revokes the AutoPay", d: "Enters the PIN, sees AutoPay cancelled", ev: "E10", f: "Fail 4", ft: "Nothing says the plan may still be running, or that Youtube can bill another way", money: "₹699 next month?" }
+  { n: 6, t: "Revokes the AutoPay", d: "Enters the PIN, sees AutoPay cancelled", f: "Fail 4", ft: "Nothing says the plan may still be running, or that Youtube can bill another way", money: "₹699 next month?" }
 ];
 
 const whys = [
   { q: "Why was ₹699 taken?", a: "The mandate was still active at the bank" },
-  { q: "Why was it active?", a: "Deleting Youtube's app felt like cancelling", ev: "E9" },
+  { q: "Why was it active?", a: "Deleting Youtube's app felt like cancelling" },
   { q: "Why did they think so?", a: "Nothing at approval said where the permission is held" },
   { q: "Why didn't it say?", a: "The app shows a mandate as a status on its own list, as if the app owned it" },
   { q: "Why does it work that way?", a: "The app shows what it can confirm. It can't see the plan, so the plan drops out of the design" }
@@ -166,15 +170,15 @@ const principles = [
   { icon: I.ext, t: "Can't act? Hand over", d: "Who can, and the reference" }
 ];
 
-type Decision = { id: string; s: string; anchor: string; t: string; plus: string; biz: string; cost: string; full: string; fullPlus: string; fullBiz: string; fullCost: string; ev?: string; hyp?: boolean; fact?: boolean };
+type Decision = { id: string; s: string; anchor: string; t: string; plus: string; biz: string; cost: string; full: string; fullPlus: string; fullBiz: string; fullCost: string; hyp?: boolean; fact?: boolean };
 const decisions: Decision[] = [
   {
     id: "Decision 1", s: "Screen 1", anchor: "screen-1", t: "Lead with the first full charge and its date",
     plus: "Knows the deal before the PIN", biz: "Fewer 'never agreed' disputes", cost: "Some trials convert less",
     full: "Lead the approval with the first full charge and its date. State the ₹2 setup charge and what a year costs. Put the cap last.",
-    fullPlus: "They see what they're agreeing to before the PIN, which is where the trial complaints (evidence 7 and 8) went wrong.",
+    fullPlus: "They see what they're agreeing to before the PIN, which is where the trial complaints went wrong.",
     fullBiz: "Fewer 'I never agreed to this' disputes, and in line with the disclosure NPCI is reportedly working towards.",
-    fullCost: "Some trials may convert less, and merchants may object.", ev: "E13"
+    fullCost: "Some trials may convert less, and merchants may object."
   },
   {
     id: "Decision 2", s: "Screen 2", anchor: "screen-2", t: "Sort by next debit, lock SIPs and EMIs",
@@ -198,7 +202,7 @@ const decisions: Decision[] = [
     full: "Show what the bank confirmed and what only the merchant can confirm as two separate lines.",
     fullPlus: "They know the plan may still be running.",
     fullBiz: "The app stops taking blame for the merchant's side.",
-    fullCost: "Admits the app can't finish the job on its own.", ev: "E10"
+    fullCost: "Admits the app can't finish the job on its own."
   },
   {
     id: "Decision 5", s: "Screen 5", anchor: "screen-5", t: "Closed account: who to call, which reference",
@@ -213,8 +217,8 @@ const decisions: Decision[] = [
     plus: "Knows where to go and why", biz: "Works under today's rules", cost: "Still an app switch",
     full: "For a mandate made in another app, say why it can't be changed here, open that app at the right place, offer the bank as a fallback, and ask what happened on return.",
     fullPlus: "They know where to go and why, and the app never claims a result it didn't see.",
-    fullBiz: "Works under today's rules (evidence 4) and switches to moving when that ships (evidence 5).",
-    fullCost: "Still a trip to another app. Depends on NPCI's view across apps to show the mandate at all.", ev: "E4, E5"
+    fullBiz: "Works under today's rules and switches to moving when that ships.",
+    fullCost: "Still a trip to another app. Depends on NPCI's view across apps to show the mandate at all."
   },
   {
     id: "Decision 7", s: "Screen 7", anchor: "screen-7", t: "Link each debit to its AutoPay",
@@ -238,7 +242,7 @@ const screens = [
 ];
 
 const metrics = [
-  { id: "Metric 1", role: "North Star · lagging", dir: "down", t: "Disputes on AutoPay debits, per 10,000 active AutoPays", base: "Baseline: a bank partner's dispute log. Not known to me", ev: "E6" },
+  { id: "Metric 1", role: "North Star · lagging", dir: "down", t: "Disputes on AutoPay debits, per 10,000 active AutoPays", base: "Baseline: a bank partner's dispute log. Not known to me" },
   { id: "Metric 2", role: "Input metric · leading", dir: "up", t: "Stops followed within 7 days by I've cancelled it already, or by opening Youtube", base: "Baseline: nothing to compare with" },
   { id: "Metric 3", role: "Input metric · leading", dir: "up", t: "Debit receipts where the person opened the AutoPay within 24 hours", base: "Baseline: no link exists today" },
   { id: "Metric 4", role: "Context metric", dir: "watch", t: "Trial approvals where the charge dates were on screen at the PIN", base: "For context only" }
@@ -247,72 +251,53 @@ const metrics = [
 const DIR_GLYPH: Record<string, string> = { down: "↓", up: "↑", watch: "~" };
 const DIR_LABEL: Record<string, string> = { down: "Down", up: "Up", watch: "Watch" };
 
-/* ---------- the end-to-end flow, drawn from board 06 ---------- */
+/* ---------- the problem, and what has to be true: a line each, detail folded ---------- */
 
-type Node = { x: number; y: number; k?: string; t: string; sub?: string; out?: boolean; href?: string };
-const NW = 180, NH = 72;
-const nodes: Record<string, Node> = {
-  s7: { x: 580, y: 0, k: "Screen 7", t: "Debit receipt", href: "#screen-7" },
-  s1: { x: 0, y: 136, k: "Screen 1", t: "Approve AutoPay", href: "#screen-1" },
-  s2: { x: 290, y: 136, k: "Screen 2", t: "AutoPay list", href: "#screen-2" },
-  s3: { x: 580, y: 136, k: "Screen 3", t: "Stop sheet", href: "#screen-3" },
-  s4: { x: 870, y: 136, k: "Screen 4", t: "Payments stopped", href: "#screen-4" },
-  yt: { x: 1160, y: 136, t: "Youtube app", sub: "The plan is cancelled there", out: true },
-  s5: { x: 580, y: 268, k: "Screen 5", t: "Closed account", href: "#screen-5" },
-  bank: { x: 870, y: 268, t: "Airtel Payments Bank", sub: "Stops it with the reference", out: true },
-  s6: { x: 580, y: 400, k: "Screen 6", t: "Managed in GPay", href: "#screen-6" },
-  gpay: { x: 870, y: 400, t: "GPay app", sub: "Paused or cancelled there", out: true },
-  s6b: { x: 1160, y: 400, k: "Screen 6b", t: "Did it work?", href: "#screen-6b" }
-};
-const mid = (n: Node) => n.y + NH / 2;
+const frame: { art: ArtKey; k: string; d: string; full: string }[] = [
+  {
+    art: "who", k: "Who it's for", d: "Anyone with an AutoPay in PhonePe, from a forgotten trial to a loan EMI",
+    full: "Anyone managing a UPI AutoPay in PhonePe: a trial they forgot about, a monthly subscription, or a SIP, insurance premium or loan EMI they must not stop by mistake."
+  },
+  {
+    art: "job", k: "Job to be done", d: "See what I agreed to, and stop the right thing",
+    full: "“When a charge I didn't expect shows up, I want to see what I agreed to and stop the right thing, so I'm never charged again for something I thought I'd cancelled.”"
+  },
+  {
+    art: "question", k: "Design question", d: "How might we show the real charge before the PIN, and what a stop really stops?",
+    full: "How might we show what an AutoPay will really charge before the PIN, and say honestly what a stop changes and what it doesn't?"
+  },
+  {
+    art: "why", k: "Why it matters", d: "A trial that quietly turns paid is a known dark pattern",
+    full: "A trial that quietly rolls into a paid plan is what designers call “forced continuity”, a known dark pattern. The answer here isn't blocking trials. It's making the charge and the stop easy to read."
+  }
+];
 
-function FlowNode({ n }: { n: Node }) {
-  const body = (
-    <g className={n.out ? "ap-flow__node ap-flow__node--out" : "ap-flow__node"}>
-      <rect x={n.x} y={n.y} width={NW} height={NH} rx="6" />
-      {n.k ? (
-        <>
-          <text className="ap-flow__k" x={n.x + 14} y={n.y + 27}>{n.k}</text>
-          <text className="ap-flow__t" x={n.x + 14} y={n.y + 50}>{n.t}</text>
-        </>
-      ) : (
-        <>
-          <text className="ap-flow__t" x={n.x + 14} y={n.y + 30}>{n.t}</text>
-          <text className="ap-flow__sub" x={n.x + 14} y={n.y + 51}>{n.sub}</text>
-        </>
-      )}
-    </g>
-  );
-  return n.href ? <a href={n.href} aria-label={`${n.k}: ${n.t}`}>{body}</a> : body;
-}
-function Edge({ x1, y1, x2, y2, label, main, lx, ly }: { x1: number; y1: number; x2: number; y2: number; label?: string; main?: boolean; lx?: number; ly?: number }) {
+type Point = { art: ArtKey; t: string; d: string; hyp?: boolean };
+const dependencies: Point[] = [
+  { art: "link", t: "The bank's record, and a deep link", d: "So screen 6 opens GPay at the right AutoPay" },
+  { art: "apps", t: "NPCI's view across apps", d: "Without it, an AutoPay made in GPay doesn't appear in PhonePe at all" },
+  { art: "confirm", t: "A quick revoke confirmation", d: "Payments stopped only appears after the bank confirms" },
+  { art: "schedule", t: "A scheduler for Stop when the trial ends", d: "As far as I know UPI has no future-dated revoke", hyp: true }
+];
+const risks: Point[] = [
+  { art: "hurry", t: "An SIP or premium stopped in a hurry", d: "The lock chips and the guardrail exist for this" },
+  { art: "merchants", t: "Merchants push back", d: "They lose trial conversions under decisions 1 and 3" },
+  { art: "fails", t: "A scheduled stop fails", d: "The person is charged after being told they wouldn't be. That's why the option is held back" },
+  { art: "moves", t: "Screen 6 looks dated", d: "It will once moving between apps ships. The later version is ready" }
+];
+function Points({ items }: { items: Point[] }) {
   return (
-    <g className={main ? "ap-flow__edge ap-flow__edge--main" : "ap-flow__edge"}>
-      <line x1={x1} y1={y1} x2={x2} y2={y2} />
-      {x2 > x1 && <rect x={x2 - 6} y={y2 - 4} width="6" height="8" />}
-      {label && <text className="ap-flow__lbl" x={lx ?? (x1 + x2) / 2} y={ly ?? y1 - 10} textAnchor={lx ? "start" : "middle"}>{label}</text>}
-    </g>
-  );
-}
-
-function FlowMap() {
-  const n = nodes;
-  const trunkX = n.s2.x + 90;
-  return (
-    <svg className="ap-flow__svg" viewBox="0 0 1340 472" role="img" aria-label="End-to-end flow. Main path: Screen 1 Approve AutoPay, PIN, Screen 2 AutoPay list, tap Youtube, Screen 3 Stop sheet, PIN, Screen 4 Payments stopped, Open Youtube, then the Youtube app where the plan is cancelled. Screen 7 Debit receipt leads to Screen 3 through See or stop. From Screen 2, Spotify leads to Screen 5 Closed account and then Airtel Payments Bank. AstroTalk leads to Screen 6 Managed in GPay, the GPay app, and back to Screen 6b Did it work?">
-      <Edge x1={n.s1.x + NW} y1={mid(n.s1)} x2={n.s2.x} y2={mid(n.s2)} label="PIN" main />
-      <Edge x1={n.s2.x + NW} y1={mid(n.s2)} x2={n.s3.x} y2={mid(n.s3)} label="tap Youtube" main />
-      <Edge x1={n.s3.x + NW} y1={mid(n.s3)} x2={n.s4.x} y2={mid(n.s4)} label="PIN" main />
-      <Edge x1={n.s4.x + NW} y1={mid(n.s4)} x2={n.yt.x} y2={mid(n.yt)} label="Open Youtube" main />
-      <Edge x1={n.s7.x + 90} y1={n.s7.y + NH} x2={n.s7.x + 90} y2={n.s3.y} label="See or stop" lx={n.s7.x + 102} ly={n.s7.y + NH + 36} main />
-      <Edge x1={trunkX} y1={n.s2.y + NH} x2={trunkX} y2={mid(n.s6)} />
-      <Edge x1={trunkX} y1={mid(n.s5)} x2={n.s5.x} y2={mid(n.s5)} label="Spotify" lx={trunkX + 12} ly={mid(n.s5) - 10} />
-      <Edge x1={trunkX} y1={mid(n.s6)} x2={n.s6.x} y2={mid(n.s6)} label="AstroTalk" lx={trunkX + 12} ly={mid(n.s6) - 10} />
-      <Edge x1={n.s5.x + NW} y1={mid(n.s5)} x2={n.bank.x} y2={mid(n.bank)} />
-      <Edge x1={n.s6.x + NW} y1={mid(n.s6)} x2={n.gpay.x} y2={mid(n.gpay)} />
-      <Edge x1={n.gpay.x + NW} y1={mid(n.gpay)} x2={n.s6b.x} y2={mid(n.s6b)} label="comes back" />
-      {Object.entries(n).map(([k, v]) => <FlowNode key={k} n={v} />)}
-    </svg>
+    <ul className="ap-points">
+      {items.map((p) => (
+        <li key={p.t}>
+          <ApArt k={p.art} />
+          <div>
+            <p className="ap-points__t">{p.t}</p>
+            <p className="ap-points__d">{p.d} {p.hyp && <Tag k="hyp">Hypothesis</Tag>}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -362,29 +347,48 @@ export default function AutoPayPage() {
           <p className="cs-eyebrow">Problem and scope</p>
           <h2 className="cs-h2">People can&apos;t tell what an AutoPay will charge, or whether stopping it worked</h2>
           <p className="cs-lead ap-problem__s">
-            A UPI AutoPay often starts as a ₹1 or ₹2 trial and becomes ₹699 a month, in one complaint on the same day.
-            The approval screen shows the cap, not when the real charge starts. And when people stop it, the app
-            revokes the bank&apos;s permission but says nothing about the merchant&apos;s plan, so many believe
-            they&apos;ve cancelled when the plan can still bill them. <Ev ids="E7, E10" /> <Tag k="hyp">Hypothesis</Tag>
+            A ₹1 or ₹2 trial becomes ₹699 a month, and stopping it can leave the plan running. <Tag k="hyp">Hypothesis</Tag>
           </p>
-          <dl className="ap-frame">
-            <div>
-              <dt>Who it&apos;s for</dt>
-              <dd>Anyone managing a UPI AutoPay in PhonePe: a trial they forgot about, a monthly subscription, or a SIP, insurance premium or loan EMI they must not stop by mistake.</dd>
-            </div>
-            <div>
-              <dt>Job to be done</dt>
-              <dd>&ldquo;When a charge I didn&apos;t expect shows up, I want to see what I agreed to and stop the right thing, so I&apos;m never charged again for something I thought I&apos;d cancelled.&rdquo;</dd>
-            </div>
-            <div>
-              <dt>Design question</dt>
-              <dd>How might we show what an AutoPay will really charge before the PIN, and say honestly what a stop changes and what it doesn&apos;t?</dd>
-            </div>
-            <div>
-              <dt>Why it matters</dt>
-              <dd>A trial that quietly rolls into a paid plan is what designers call &ldquo;forced continuity&rdquo;, a known dark pattern. The answer here isn&apos;t blocking trials. It&apos;s making the charge and the stop easy to read.</dd>
-            </div>
-          </dl>
+
+          <div className="ap-prob">
+            <figure className="ap-prob__f">
+              <div className="ap-prob__art">
+                <p className="ap-prob__amt"><b>₹2</b>Trial, today</p>
+                <span className="ap-prob__gap"><i>When?</i></span>
+                <p className="ap-prob__amt ap-prob__amt--big"><b>₹699</b>Every month</p>
+              </div>
+              <figcaption><b>Approving</b> The screen shows the cap, not when the real charge starts</figcaption>
+            </figure>
+            <figure className="ap-prob__f">
+              <div className="ap-prob__art ap-prob__art--two">
+                <p className="ap-prob__rec ap-prob__rec--ok"><span>Bank&apos;s permission</span><b>Stopped</b></p>
+                <p className="ap-prob__rec ap-prob__rec--open"><span>Merchant&apos;s plan</span><b>May still bill</b></p>
+              </div>
+              <figcaption><b>Stopping</b> The app reports the first and says nothing about the second</figcaption>
+            </figure>
+          </div>
+
+          <More label="The problem in depth">
+            <p>
+              A UPI AutoPay often starts as a ₹1 or ₹2 trial and becomes ₹699 a month, in one complaint on the same day.
+              The approval screen shows the cap, not when the real charge starts. And when people stop it, the app
+              revokes the bank&apos;s permission but says nothing about the merchant&apos;s plan, so many believe
+              they&apos;ve cancelled when the plan can still bill them. <Tag k="hyp">Hypothesis</Tag>
+            </p>
+          </More>
+
+          <div className="ap-frame">
+            {frame.map((f) => (
+              <div key={f.k} className="ap-frame__c">
+                <ApArt k={f.art} />
+                <div>
+                  <p className="ap-frame__k">{f.k}</p>
+                  <p className="ap-frame__d">{f.d}</p>
+                  <More label="In depth"><p>{f.full}</p></More>
+                </div>
+              </div>
+            ))}
+          </div>
 
           <h3 className="cs-h3">Four jobs the person does alone</h3>
 
@@ -394,7 +398,6 @@ export default function AutoPayPage() {
                 <p className="ap-job__t">{j.t}</p>
                 <p className="ap-job__d">{j.d}</p>
                 <div className="ap-job__foot">
-                  <Ev ids={j.ev} />
                   <span className="ap-job__n" aria-hidden="true">{i + 1}</span>
                 </div>
               </li>
@@ -426,10 +429,10 @@ export default function AutoPayPage() {
 
           <More>
             <ol className="ap-more__list">
-              <li><b>What they agreed to.</b> A ₹1 or ₹2 trial becomes ₹699 a month, and in one September 2026 complaint the ₹699 went out the same day. Approval screens tend to show the cap, not when the real charge starts. <Ev ids="E7, E8, E12" /> <Tag k="hyp">Hypothesis</Tag></li>
-              <li><b>Which thing to stop.</b> The bank holds the permission to debit. The merchant holds the plan. Revoking the first leaves the second running, and many people believe deleting the merchant&apos;s app ends both. <Ev ids="E10, E9" /></li>
-              <li><b>Where it can be changed.</b> Only in the app that created the mandate. NPCI asked for a view across apps by December 2025, but reports in mid-2026 still described it as being built. <Ev ids="E3, E4, E5" /></li>
-              <li><b>What happened afterwards.</b> After a revoke, apps usually report the AutoPay as cancelled. Nothing says whether the plan is still running or whether the merchant can bill some other way. <Ev ids="E10" /> <Tag k="hyp">Hypothesis</Tag></li>
+              <li><b>What they agreed to.</b> A ₹1 or ₹2 trial becomes ₹699 a month, and in one September 2026 complaint the ₹699 went out the same day. Approval screens tend to show the cap, not when the real charge starts. <Tag k="hyp">Hypothesis</Tag></li>
+              <li><b>Which thing to stop.</b> The bank holds the permission to debit. The merchant holds the plan. Revoking the first leaves the second running, and many people believe deleting the merchant&apos;s app ends both.</li>
+              <li><b>Where it can be changed.</b> Only in the app that created the mandate. NPCI asked for a view across apps by December 2025, but reports in mid-2026 still described it as being built.</li>
+              <li><b>What happened afterwards.</b> After a revoke, apps usually report the AutoPay as cancelled. Nothing says whether the plan is still running or whether the merchant can bill some other way. <Tag k="hyp">Hypothesis</Tag></li>
             </ol>
           </More>
         </section>
@@ -452,8 +455,8 @@ export default function AutoPayPage() {
                 <ul className="ap-status__list">
                   {col.items.map((it) => (
                     <li key={it.t}>
-                      <span>{it.t}</span>
-                      {"hyp" in it && it.hyp ? <Tag k="hyp">Hypothesis</Tag> : <Ev ids={(it as { ev: string }).ev} />}
+                      <span>{it.t}</span>{" "}
+                      {"hyp" in it && it.hyp && <Tag k="hyp">Hypothesis</Tag>}
                     </li>
                   ))}
                 </ul>
@@ -465,10 +468,9 @@ export default function AutoPayPage() {
             <div className="ap-card ap-why__date">
               <p className="ap-why__big">Feb 2026</p>
               <p className="ap-why__d">RBI asks NPCI to look into rising complaints of wrong AutoPay debits and people unable to cancel</p>
-              <Ev ids="E6" />
             </div>
             <InViewOnce className="ap-card ap-bars">
-              <p className="ap-bars__k">E-mandate debits at the top ten banks, May <Ev ids="E14" /></p>
+              <p className="ap-bars__k">E-mandate debits at the top ten banks, May</p>
               <div className="ap-bars__row">
                 <span className="ap-bars__y">2025</span>
                 <span className="ap-bars__track"><span className="ap-bars__fill" style={{ width: "36%" }} /></span>
@@ -491,15 +493,21 @@ export default function AutoPayPage() {
 
         {/* 03 — Evidence */}
         <section className="cs-sec" id="s-evidence">
-          <p className="cs-eyebrow">Evidence and where the rules go quiet</p>
+          <p className="cs-eyebrow">Evidence</p>
           <h2 className="cs-h2">What the rules say, and what they leave open</h2>
+          <p className="cs-lead">
+            Fifteen sources sit behind this page, and there are four questions the rules don&apos;t answer. Open it if you
+            want the depth.
+          </p>
+
+          <More wide label="See the evidence and where the rules go quiet">
 
           <div className="ap-ev">
             <div className="ap-ev__group">
               <p className="ap-ev__head"><Tag k="fact">6</Tag> Rules and product docs</p>
               <ul className="ap-ev__list">
                 {evidence.filter((e) => FACT.has(e.id)).map((e) => (
-                  <li key={e.id}><Ev ids={e.id} /><span className="ap-ev__t">{e.t}</span><span className="ap-ev__src">{e.src}</span></li>
+                  <li key={e.id}><span className="ap-ev__t">{e.t}</span><span className="ap-ev__src">{e.src}</span></li>
                 ))}
               </ul>
             </div>
@@ -507,7 +515,7 @@ export default function AutoPayPage() {
               <p className="ap-ev__head"><Tag k="rep">9</Tag> Reported, not verified</p>
               <ul className="ap-ev__list">
                 {evidence.filter((e) => !FACT.has(e.id)).map((e) => (
-                  <li key={e.id}><Ev ids={e.id} /><span className="ap-ev__t">{e.t}</span><span className="ap-ev__src">{e.src}</span></li>
+                  <li key={e.id}><span className="ap-ev__t">{e.t}</span><span className="ap-ev__src">{e.src}</span></li>
                 ))}
               </ul>
             </div>
@@ -521,12 +529,12 @@ export default function AutoPayPage() {
                 <div>
                   <p className="ap-gap__t">{g.q}</p>
                   <p className="ap-gap__d">{g.d}</p>
-                  <Ev ids={g.ev} />
                 </div>
               </div>
             ))}
           </div>
           <p className="cs-note">I haven&apos;t read OC-223 itself. Where it and the newer reports disagree on timing, the screens follow the reports.</p>
+          </More>
         </section>
 
         {/* 04 — Journey today */}
@@ -547,10 +555,7 @@ export default function AutoPayPage() {
                   <p className="ap-step__k">Step {s.n}</p>
                   <p className="ap-step__t">{s.t}</p>
                   <p className="ap-step__d">{s.d}</p>
-                  <span className="ap-tags">
-                    {s.ev && <Ev ids={s.ev} />}
-                    {s.hyp && <Tag k="hyp">Hypothesis</Tag>}
-                  </span>
+                  {s.hyp && <span className="ap-tags"><Tag k="hyp">Hypothesis</Tag></span>}
                   {s.f ? (
                     <p className="ap-step__f"><span className="ap-step__fk">{s.f}</span>{s.ft}</p>
                   ) : (
@@ -564,14 +569,14 @@ export default function AutoPayPage() {
           <p className="cs-note">Built from public help pages and the reported cases above. Nobody was observed doing it, so read it as a map of where things can go wrong.</p>
 
           <div className="ap-split">
-            <div className="ap-card ap-callout">
-              <p className="ap-callout__k">What the four failures share</p>
+            <details className="ap-card ap-fold">
+              <summary>What the four failures share</summary>
               <p>The person isn&apos;t careless at any step. Each failure happens when the bank or the app already held the missing fact (the start date, who holds the permission, which AutoPay a debit came from, whether the plan has ended) and didn&apos;t show it.</p>
-            </div>
-            <div className="ap-card ap-callout ap-callout--quiet">
-              <p className="ap-callout__k">What would change this map</p>
+            </details>
+            <details className="ap-card ap-fold">
+              <summary>What would change this map</summary>
               <p>Watching six to eight people who had a surprise trial debit go through their own UPI app. Step 4 is the weakest guess: how many people read the bank&apos;s SMS decides how much the redesign&apos;s reminder is worth.</p>
-            </div>
+            </details>
           </div>
         </section>
 
@@ -604,7 +609,7 @@ export default function AutoPayPage() {
                 <p className="ap-lane__k">The mandate · held by the bank</p>
                 <div className="ap-lane__nodes ap-lane__nodes--4">
                   <div className="ap-node"><p className="ap-node__t">Payment aggregator</p><p className="ap-node__d">Registers the mandate, sends debit requests</p></div>
-                  <div className="ap-node ap-node--app"><p className="ap-node__t">UPI app (PhonePe)</p><p className="ap-node__d">Shows mandates, takes the PIN. Changes only its own <Ev ids="E4" /></p></div>
+                  <div className="ap-node ap-node--app"><p className="ap-node__t">UPI app (PhonePe)</p><p className="ap-node__d">Shows mandates, takes the PIN. Changes only its own</p></div>
                   <div className="ap-node"><p className="ap-node__t">Bank</p><p className="ap-node__d">Holds the mandate, sends the notice, debits</p></div>
                   <div className="ap-node"><p className="ap-node__t">NPCI</p><p className="ap-node__d">Runs UPI and the AutoPay rules</p></div>
                 </div>
@@ -618,7 +623,7 @@ export default function AutoPayPage() {
               {whys.map((w) => (
                 <li key={w.q}>
                   <p className="ap-whys__q">{w.q}</p>
-                  <p className="ap-whys__a">{w.a} {w.ev && <Ev ids={w.ev} />}</p>
+                  <p className="ap-whys__a">{w.a}</p>
                 </li>
               ))}
             </ol>
@@ -630,26 +635,54 @@ export default function AutoPayPage() {
           </More>
         </section>
 
-        {/* 06 — Concept and flow */}
+        {/* 06 — Core flows */}
         <section className="cs-sec" id="s-flow">
-          <p className="cs-eyebrow">The concept and the end-to-end flow</p>
+          <p className="cs-eyebrow">Core flows</p>
           <h2 className="cs-h2">Act on the mandate, be honest about the plan</h2>
           <p className="cs-lead">
             PhonePe acts on mandates it created, says plainly what it can&apos;t see, and when another app or a bank
             has to act, sends the person there with the reference they&apos;ll need.
           </p>
 
+          {/* the solution, moving: the final screens wired together and recorded */}
+          <ProtoFlow
+            base="autopay" tone="pay" id="approve-to-stop"
+            title="From a ₹2 trial to stopping it for real"
+            lead="The main path, from approving to a stop that says what it did."
+            label="Walkthrough of the AutoPay screens: approving a trial, scrolling the AutoPay list, opening Youtube, the stop sheet with its options, then Payments stopped"
+            notes={[
+              { t: "The real charge comes first", d: "₹2 today, then ₹699 every month from 12 December, all before the PIN." },
+              { t: "Sorted by what happens next", d: "Trials about to convert sit on top. SIPs, insurance and EMIs carry a lock." },
+              { t: "Each option says what it stops", d: "The payments, the plan as well, or only when the trial ends." },
+              { t: "Two honest lines", d: "The bank’s part is done. The Youtube plan may still be running." }
+            ]}
+          />
+          <ProtoFlow
+            base="autopay" tone="pay" id="from-a-receipt"
+            title="From an unexpected debit to the AutoPay behind it"
+            lead="For the person who only notices when the money leaves."
+            label="Walkthrough of the AutoPay screens: a ₹699 receipt marked paid automatically, then the stop sheet opened from it"
+            notes={[
+              { t: "The debit explains itself", d: "Paid automatically, from an AutoPay approved on 12 November." },
+              { t: "One tap to the source", d: "See or stop this AutoPay opens the right one, with no searching." },
+              { t: "Every option in view", d: "Stop, stop and cancel, wait for the trial to end, or pause. Any change still needs the UPI PIN." }
+            ]}
+          />
+          <ProtoFlow
+            base="autopay" tone="pay" id="another-app-or-bank"
+            title="When GPay or a bank has to act"
+            lead="PhonePe can’t change these, so it says who can and hands over what they’ll ask for."
+            label="Walkthrough of the AutoPay screens: an Astrotalk AutoPay managed in GPay, coming back to a sheet that asks if it worked, then a Spotify AutoPay on a closed bank account"
+            notes={[
+              { t: "Managed in GPay", d: "Only the app that created an AutoPay can change it, so the button opens GPay." },
+              { t: "It asks, then checks", d: "On the way back it asks what happened and reads the bank’s record. It doesn’t assume." },
+              { t: "A closed account isn’t a dead end", d: "The bank can still stop it. The screen names the bank and gives the reference." }
+            ]}
+          />
+          <h3 className="cs-h3">How the screens connect</h3>
+
           <div className="ap-flow">
-            <div className="ap-flow__wide"><FlowMap /></div>
-            <ol className="ap-flow__narrow" aria-hidden="true">
-              <li className="ap-flow__path">
-                <p className="ap-flow__pk">Main path</p>
-                <p><a href="#screen-1">1 Approve</a> <i>PIN</i> <a href="#screen-2">2 List</a> <i>tap Youtube</i> <a href="#screen-3">3 Stop sheet</a> <i>PIN</i> <a href="#screen-4">4 Payments stopped</a> <i>Open Youtube</i> <span className="ap-flow__out">Youtube app</span></p>
-              </li>
-              <li className="ap-flow__path"><p className="ap-flow__pk">From a debit</p><p><a href="#screen-7">7 Receipt</a> <i>See or stop</i> <a href="#screen-3">3 Stop sheet</a></p></li>
-              <li className="ap-flow__path"><p className="ap-flow__pk">Spotify</p><p><a href="#screen-5">5 Closed account</a> <i>reference</i> <span className="ap-flow__out">Airtel Payments Bank</span></p></li>
-              <li className="ap-flow__path"><p className="ap-flow__pk">AstroTalk</p><p><a href="#screen-6">6 Managed in GPay</a> <i>Open GPay</i> <span className="ap-flow__out">GPay app</span> <i>comes back</i> <a href="#screen-6b">6b Did it work?</a></p></li>
-            </ol>
+            <FlowMap />
             <ul className="ap-flow__key" aria-hidden="true">
               <li><span className="ap-k ap-k--main" />Main path</li>
               <li><span className="ap-k ap-k--branch" />Branches</li>
@@ -665,7 +698,7 @@ export default function AutoPayPage() {
               </li>
             ))}
           </ul>
-          <p className="cs-note">Later version: once moving between apps is live <Ev ids="E3, E4, E5" />, screen 6 can offer Move it to PhonePe instead of the trip to GPay.</p>
+          <p className="cs-note">Later version: once moving between apps is live, screen 6 can offer Move it to PhonePe instead of the trip to GPay.</p>
         </section>
 
         {/* 07 — Decisions */}
@@ -697,11 +730,12 @@ export default function AutoPayPage() {
                   <p><b>Person.</b> {d.fullPlus}</p>
                   <p><b>Business.</b> {d.fullBiz}</p>
                   <p><b>Cost.</b> {d.fullCost}</p>
-                  <span className="ap-tags">
-                    {d.ev && <Ev ids={d.ev} />}
-                    {d.hyp && <Tag k="hyp">Hypothesis</Tag>}
-                    {d.fact && <Tag k="fact">Fact</Tag>}
-                  </span>
+                  {(d.hyp || d.fact) && (
+                    <span className="ap-tags">
+                      {d.hyp && <Tag k="hyp">Hypothesis</Tag>}
+                      {d.fact && <Tag k="fact">Fact</Tag>}
+                    </span>
+                  )}
                 </details>
               </article>
             ))}
@@ -710,61 +744,13 @@ export default function AutoPayPage() {
               <ul className="ap-dropped">
                 <li><s>A Stop everything button</s><span>Makes stopping an SIP by accident too easy</span></li>
                 <li><s>Marking the plan cancelled on return from Youtube</s><span>The app has no way to know</span></li>
-                <li><s>Move it to PhonePe on screen 6, now</s><span>Moving between apps isn&apos;t confirmed live <Ev ids="E4, E5" /></span></li>
+                <li><s>Move it to PhonePe on screen 6, now</s><span>Moving between apps isn&apos;t confirmed live</span></li>
               </ul>
             </article>
           </div>
         </section>
 
-        {/* 08 — Before and after */}
-        <section className="cs-sec" id="s-before-after">
-          <p className="cs-eyebrow">Before and after</p>
-          <h2 className="cs-h2">From one Cancel button to two honest lines</h2>
-
-          <div className="ap-ba">
-            <figure className="ap-ba__col">
-              <figcaption className="ap-ba__k">Before · a typical flow today</figcaption>
-              <div className="cs-plate ap-before-img">
-                <img
-                  src="/case/autopay/before-today.png"
-                  alt="A typical AutoPay screen today: a list of three active mandates, a Cancel this AutoPay dialog that says you won't be charged in future, and a toast saying AutoPay cancelled successfully"
-                  width={340}
-                  height={651}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <p className="cs-note">A composite drawn from public help pages <Ev ids="E10, E11" />, not a screenshot of any one app.</p>
-            </figure>
-
-            <figure className="ap-ba__col ap-ba__col--after">
-              <figcaption className="ap-ba__k">After · screens 3 and 4</figcaption>
-              <div className="ap-ba__shots">
-                <div className="cs-plate ap-shot"><img src="/case/autopay/screen-3.webp" alt={screens[2].alt} width={1170} height={3000} loading="lazy" decoding="async" /></div>
-                <div className="cs-plate ap-shot"><img src="/case/autopay/screen-4.webp" alt={screens[3].alt} width={1170} height={2760} loading="lazy" decoding="async" /></div>
-              </div>
-            </figure>
-          </div>
-
-          <ol className="ap-changed">
-            {[
-              ["Names", "YOUTUBE MEDIA PVT LTD", "Youtube, with the registered name underneath for checking a statement"],
-              ["Order", "Grouped by status", "Ordered by the next debit, trials about to convert on top"],
-              ["The choice", "One Cancel button", "Named actions, each saying what it does and what it leaves running"],
-              ["The promise", "You won't be charged in future", "Bank confirmed, plan unknown"]
-            ].map(([k, a, b]) => (
-              <li key={k} className="ap-changed__row">
-                <p className="ap-changed__k">{k}</p>
-                <p className="ap-changed__a">{a}</p>
-                <span className="ap-changed__arrow" aria-hidden="true">→</span>
-                <p className="ap-changed__b">{b}</p>
-              </li>
-            ))}
-          </ol>
-          <p className="cs-note">You won&apos;t be charged in future is a promise the app can&apos;t keep for the merchant&apos;s side <Ev ids="E10" />.</p>
-        </section>
-
-        {/* Final screens — exactly as designed, in their sequence */}
+        {/* 08 — Final screens — exactly as designed, in their sequence */}
         <section className="cs-sec" id="s-screens">
           <p className="cs-eyebrow">Final screens</p>
           <h2 className="cs-h2">Eight screens, each with its design note</h2>
@@ -792,7 +778,52 @@ export default function AutoPayPage() {
           </div>
         </section>
 
-        {/* 09 — Measuring impact */}
+        {/* 09 — Before and after */}
+        <section className="cs-sec" id="s-before-after">
+          <p className="cs-eyebrow">Before and after</p>
+          <h2 className="cs-h2">From one Cancel button to two honest lines</h2>
+
+          <div className="ap-ba">
+            <figure className="ap-ba__c">
+              <figcaption className="ap-ba__k">Before · a typical flow today</figcaption>
+              <div className="cs-plate ap-ba__shot ap-ba__shot--before">
+                <img
+                  src="/case/autopay/before-today.png"
+                  alt="A typical AutoPay screen today: a list of three active mandates, a Cancel this AutoPay dialog that says you won't be charged in future, and a toast saying AutoPay cancelled successfully"
+                  width={340} height={651} loading="lazy" decoding="async"
+                />
+              </div>
+            </figure>
+            <figure className="ap-ba__c ap-ba__c--after">
+              <figcaption className="ap-ba__k">After · screen 3</figcaption>
+              <div className="cs-plate ap-ba__shot"><img src="/case/autopay/screen-3.webp" alt={screens[2].alt} width={1170} height={3000} loading="lazy" decoding="async" /></div>
+            </figure>
+            <figure className="ap-ba__c ap-ba__c--after">
+              <figcaption className="ap-ba__k">After · screen 4</figcaption>
+              <div className="cs-plate ap-ba__shot"><img src="/case/autopay/screen-4.webp" alt={screens[3].alt} width={1170} height={2760} loading="lazy" decoding="async" /></div>
+            </figure>
+          </div>
+          <p className="cs-note">The before is a composite drawn from public help pages, not a screenshot of any one app.</p>
+
+          <ol className="ap-changed">
+            {[
+              ["Names", "YOUTUBE MEDIA PVT LTD", "Youtube, with the registered name underneath for checking a statement"],
+              ["Order", "Grouped by status", "Ordered by the next debit, trials about to convert on top"],
+              ["The choice", "One Cancel button", "Named actions, each saying what it does and what it leaves running"],
+              ["The promise", "You won't be charged in future", "Bank confirmed, plan unknown"]
+            ].map(([k, a, b]) => (
+              <li key={k} className="ap-changed__row">
+                <p className="ap-changed__k">{k}</p>
+                <p className="ap-changed__a">{a}</p>
+                <span className="ap-changed__arrow" aria-hidden="true">→</span>
+                <p className="ap-changed__b">{b}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="cs-note">You won&apos;t be charged in future is a promise the app can&apos;t keep for the merchant&apos;s side.</p>
+        </section>
+
+        {/* 10 — Measuring impact */}
         <section className="cs-sec" id="s-impact">
           <p className="cs-eyebrow">How impact would be measured</p>
           <h2 className="cs-h2">How I&apos;d know it worked</h2>
@@ -809,7 +840,7 @@ export default function AutoPayPage() {
                 <span className="ap-metric__role">{m.role}</span>
                 <span className="ap-metric__dir" aria-label={DIR_LABEL[m.dir]}>{DIR_GLYPH[m.dir]}</span>
                 <p className="ap-metric__t">{m.t}</p>
-                <p className="ap-metric__b">{m.base} {m.ev && <Ev ids={m.ev} />}</p>
+                <p className="ap-metric__b">{m.base}</p>
               </li>
             ))}
           </ul>
@@ -843,40 +874,24 @@ export default function AutoPayPage() {
           </ul>
         </section>
 
-        {/* 10 — Risks and next research */}
+        {/* 11 — Risks and next research */}
         <section className="cs-sec" id="s-next">
           <p className="cs-eyebrow">Dependencies, risks and what to research next</p>
           <h2 className="cs-h2">What has to be true, and what I&apos;d check first</h2>
 
-          <div className="ap-next">
-            <div className="ap-card ap-next__col">
-              <p className="ap-next__k">Dependencies</p>
-              <ul>
-                <li>The bank&apos;s record of each mandate, and a deep link into the app that created it, so screen 6 opens GPay at the right AutoPay <Ev ids="E4" /></li>
-                <li>NPCI&apos;s view across apps. Without it, an AutoPay made in GPay doesn&apos;t appear in PhonePe at all <Ev ids="E3, E4" /></li>
-                <li>A quick revoke confirmation. Payments stopped only appears after the bank confirms</li>
-                <li>A scheduler for Stop when the trial ends. As far as I know UPI has no future-dated revoke <Tag k="hyp">Hypothesis</Tag></li>
-              </ul>
-            </div>
-            <div className="ap-card ap-next__col">
-              <p className="ap-next__k">Risks</p>
-              <ul>
-                <li>Someone stops an SIP or premium in a hurry. The lock chips and the guardrail exist for this</li>
-                <li>Merchants lose trial conversions under decisions 1 and 3 and push back</li>
-                <li>A scheduled stop fails and the person is charged after being told they wouldn&apos;t be. That&apos;s why the option is held back</li>
-                <li>Moving between apps ships and screen 6 looks dated. The later version is ready <Ev ids="E5" /></li>
-              </ul>
-            </div>
-            <div className="ap-card ap-next__col ap-next__col--q">
-              <p className="ap-next__k">Open questions</p>
-              <ol>
-                <li><b>1</b> When does moving between apps go live, and can an app revoke a mandate it didn&apos;t create? <Ev ids="E3, E4, E5" /></li>
-                <li><b>2</b> Do people read may still be running the way it&apos;s meant?</li>
-                <li><b>3</b> Does a reminder three days before a trial converts prevent more surprise debits than the bank&apos;s 24-hour notice alone?</li>
-                <li><b>4</b> What share of AutoPay disputes come from people who thought they had already cancelled?</li>
-              </ol>
-            </div>
-          </div>
+          <h3 className="cs-h3">Dependencies</h3>
+          <Points items={dependencies} />
+
+          <h3 className="cs-h3">Risks</h3>
+          <Points items={risks} />
+
+          <h3 className="cs-h3">Open questions</h3>
+          <ol className="ap-open">
+            <li><b>1</b> When does moving between apps go live, and can an app revoke a mandate it didn&apos;t create?</li>
+            <li><b>2</b> Do people read may still be running the way it&apos;s meant?</li>
+            <li><b>3</b> Does a reminder three days before a trial converts prevent more surprise debits than the bank&apos;s 24-hour notice alone?</li>
+            <li><b>4</b> What share of AutoPay disputes come from people who thought they had already cancelled?</li>
+          </ol>
 
           <p className="cs-note ap-credit">
             Unofficial student concept. Not affiliated with or endorsed by PhonePe, Google Pay, NPCI or any merchant

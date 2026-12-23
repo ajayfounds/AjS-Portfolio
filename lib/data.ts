@@ -271,6 +271,24 @@ export const projects: Project[] = [
     team: "Solo",
     timeframe: "2026"
   },
+  // Uber Auto fare clarity — independent concept
+  {
+    num: "10",
+    group: "thinking",
+    rank: 0,
+    name: "Uber Auto",
+    cat: "Mobility · Independent concept",
+    tags: ["Product thinking", "Research"],
+    status: "Case study",
+    href: "/work/uber-auto",
+    caseHref: "/work/uber-auto",
+    img: "/me/card_uber.webp",
+    imgRatio: "1920 / 1080",
+    desc: "In **100** recent one-star reviews, **35** were about the fare going up or the driver asking for more. **8 screens** put one itemized bill, with a reason for every change, on the rider's and the driver's phone.",
+    role: "Product Designer",
+    team: "Solo",
+    timeframe: "2026"
+  },
   // Archived — restore by removing `hidden: true` (same pattern as Sage below)
   {
     num: "06",

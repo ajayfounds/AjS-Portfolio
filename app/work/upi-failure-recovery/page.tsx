@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { rcTheme } from "@/lib/rcFonts";
 import CaseStudyLayout, { type Toc } from "@/components/CaseStudyLayout";
+import ProtoFlow from "@/components/ProtoFlow";
 import { Relay } from "@lucasmarkes/hairline/react";
 import {
   Tldr, ScaleBar, FourAnswers, PanicLoop, KnowTimeline, Ladder, DecisionCards,
-  Principles, MetricArrows, JourneyStrip, PeopleStrip, Bubbles
+  Principles, MetricArrows, JourneyStrip, PeopleStrip, PersonaCards, Reviews, Bubbles
 } from "@/components/upi/UpiVisuals";
 
 export const metadata: Metadata = {
@@ -24,10 +25,11 @@ const TOC: Toc[] = [
   { id: "s-problem", num: "02", label: "The Problem" },
   { id: "s-users", num: "03", label: "Users" },
   { id: "s-system", num: "04", label: "System reality" },
-  { id: "s-decisions", num: "05", label: "Decision thinking", star: true },
-  { id: "s-designs", num: "06", label: "Designs", star: true },
-  { id: "s-impact", num: "07", label: "Impact" },
-  { id: "s-reflection", num: "08", label: "Reflection" }
+  { id: "s-flows", num: "05", label: "Core flows", star: true },
+  { id: "s-decisions", num: "06", label: "Decision thinking", star: true },
+  { id: "s-designs", num: "07", label: "Designs", star: true },
+  { id: "s-impact", num: "08", label: "Impact" },
+  { id: "s-reflection", num: "09", label: "Reflection" }
 ];
 
 /* ── 01 Overview ─────────────────────────────────────────────── */
@@ -61,7 +63,7 @@ const sources = [
 const personas = [
   {
     name: "Ravi",
-    img: "/case/upi/persona-ravi.png",
+    img: "/case/upi/people/ravi.webp", w: 481, h: 980,
     tag: "Student paying for daily essentials",
     intro:
       "Ravi pays his share of rent, food and travel on UPI. His balance is thin, so a few hundred rupees stuck in limbo changes what he can do that day.",
@@ -72,7 +74,7 @@ const personas = [
   },
   {
     name: "Neha",
-    img: "/case/upi/persona-neha.png",
+    img: "/case/upi/people/neha.webp", w: 485, h: 980,
     tag: "Working professional splitting shared costs",
     intro:
       "Neha splits dinners and cabs and pays bills on UPI several times a day. She's confident with apps and has very little patience for vague ones.",
@@ -83,7 +85,7 @@ const personas = [
   },
   {
     name: "Mr. Sharma",
-    img: "/case/upi/persona-sharma.png",
+    img: "/case/upi/people/sharma.webp", w: 485, h: 980,
     tag: "Careful parent who uses UPI for the important stuff",
     intro:
       "Mr. Sharma makes fewer, bigger payments on UPI: school fees, electricity, the gas cylinder. He knows the basics and steers clear of anything that looks risky.",
@@ -276,14 +278,14 @@ const testimonials = [
       "I was about to just send it again, which would've meant paying twice. The duplicate warning stopped me. That's ₹8,000 I didn't lose.",
     name: "Rakesh Narwar",
     meta: "38 · Small-shop Owner",
-    img: "/case/upi/user-rakesh.webp"
+    img: "/case/upi/people/rakesh.webp", w: 500, h: 642
   },
   {
     quote:
       "Usually you get 'transaction failed' and that's it. This one told me roughly when to expect the refund, so I finally stopped refreshing my bank app every two minutes.",
     name: "Neha Kumari",
     meta: "29 · Teacher",
-    img: "/case/upi/user-neha.png"
+    img: "/case/upi/people/neha-k.webp", w: 472, h: 640
   },
   {
     quote:
@@ -291,14 +293,14 @@ const testimonials = [
     name: "Nandini Tiwari",
     note: "(Ananya’s mom)",
     meta: "45 · Nutrition Consultant",
-    img: "/case/upi/user-nandini.webp"
+    img: "/case/upi/people/nandini.webp", w: 486, h: 633
   },
   {
     quote:
       "Sent it to my mom a week later and she got it straight away. If my mom understands it, it's doing something right.",
     name: "Ananya Tiwari",
     meta: "26 · Business Analyst",
-    img: "/case/upi/user-ananya.webp"
+    img: "/case/upi/people/ananya.webp", w: 482, h: 641
   }
 ];
 
@@ -439,11 +441,7 @@ export default function UpiCaseStudy() {
         <p className="cs-eyebrow">Users</p>
         <h2 className="cs-h2">Three people, three ways of panicking</h2>
         <PeopleStrip people={personas} />
-        <div className="cs-personas">
-          {personas.map((p) => (
-            <img className="cs-persona cs-persona--img" key={p.name} src={p.img} alt={`${p.name} — ${p.tag}`} loading="lazy" decoding="async" />
-          ))}
-        </div>
+        <PersonaCards people={personas} />
 
         <Bubbles quotes={painQuotes} notes={observations} />
         <div className="cs-callout">
@@ -501,7 +499,49 @@ export default function UpiCaseStudy() {
         </div>
       </section>
 
-      {/* ── 05 Decision thinking ── */}
+      {/* ── 05 Core flows: the live prototype, recorded flow by flow ── */}
+      <section className="cs-sec" id="s-flows">
+        <p className="cs-eyebrow">Core flows</p>
+        <h2 className="cs-h2">What happens on screen while the bank makes up its mind</h2>
+        <p className="cs-lead">Three flows, recorded from the live prototype.</p>
+        <ProtoFlow
+          base="upi" tone="limbo" id="the-wait"
+          title="The wait"
+          lead="The first four minutes, before anyone has an answer."
+          label="Screen recording of the live Payment Limbo prototype: checking the payment, the status timeline, the explainer sheet, still waiting, then a lock screen notification"
+          notes={[
+            { t: "No verdict until the bank gives one", d: "“Your money is safe” comes first, and nothing says failed." },
+            { t: "A time in place of “pending”", d: "Each step is dated, and the last one says by 10:45 AM." },
+            { t: "Answers before the question", d: "What happened, what usually happens, and what to do, one tap away." },
+            { t: "It owns a missed deadline", d: "The screen turns amber, asks people not to pay again, and offers to do the watching." }
+          ]}
+        />
+        <ProtoFlow
+          base="upi" tone="limbo" id="a-person-steps-in"
+          title="A person steps in"
+          lead="What five minutes unlocks, through to the money arriving."
+          label="Screen recording of the live Payment Limbo prototype: a notification, the five minute escalation, the handoff to a support agent, payment successful, then a quick guide for next time"
+          notes={[
+            { t: "Support arrives on a timer", d: "At five minutes the app offers a person. Nobody has to hunt for one." },
+            { t: "No “share your transaction ID”", d: "The amount, the payee and the reference are already filled in." },
+            { t: "The handoff is visible", d: "Automated review, then an agent, then the bank, each ticking off as it happens." },
+            { t: "Relief, then a short lesson", d: "The money is confirmed first. The tips wait until people are calm." }
+          ]}
+        />
+        <ProtoFlow
+          base="upi" tone="limbo" id="paying-twice"
+          title="Stopping the second payment"
+          lead="The one screen that interrupts, and the refund that follows."
+          label="Screen recording of the live Payment Limbo prototype: a warning that this was already paid, paying again asking for a second tap, choosing to wait, then the money refunded"
+          notes={[
+            { t: "Caught at the moment it matters", d: "Same amount, same payee, one minute ago." },
+            { t: "It warns, it doesn’t block", d: "Paying again takes a second, deliberate tap. Waiting is the easy choice." },
+            { t: "The money comes before the error", d: "The refund leads. The failed payment is the detail underneath." }
+          ]}
+        />
+      </section>
+
+      {/* ── 06 Decision thinking ── */}
       <section className="cs-sec" id="s-decisions">
         <p className="cs-eyebrow">Decision thinking</p>
         <h2 className="cs-h2">Treat the wait as a set of states, then decide what each one is allowed to say</h2>
@@ -521,7 +561,7 @@ export default function UpiCaseStudy() {
         <Principles items={principles} not={didntDesign} />
       </section>
 
-      {/* ── 06 Designs ── */}
+      {/* ── 07 Designs ── */}
       <section className="cs-sec" id="s-designs">
         <p className="cs-eyebrow">Designs</p>
         <h2 className="cs-h2">Eleven screens, in the order the wait plays out</h2>
@@ -548,7 +588,7 @@ export default function UpiCaseStudy() {
         </figure>
       </section>
 
-      {/* ── 07 Impact ── */}
+      {/* ── 08 Impact ── */}
       <section className="cs-sec" id="s-impact">
         <p className="cs-eyebrow">Impact</p>
         <h2 className="cs-h2">How I&rsquo;d know it worked</h2>
@@ -559,14 +599,10 @@ export default function UpiCaseStudy() {
         <MetricArrows metrics={metrics} />
 
         <h3 className="cs-h3 upv-h3">What people said</h3>
-        <div className="cs-testimonials">
-          {testimonials.map((t) => (
-            <img className="cs-testimonial" key={t.name} src={t.img} alt={`${t.name} — ${t.meta}`} loading="lazy" decoding="async" />
-          ))}
-        </div>
+        <Reviews items={testimonials} />
       </section>
 
-      {/* ── 08 Reflection ── */}
+      {/* ── 09 Reflection ── */}
       <section className="cs-sec" id="s-reflection">
         <p className="cs-eyebrow">Reflection</p>
         <h2 className="cs-h2">What I&rsquo;d fix, and what I now believe about failure states</h2>

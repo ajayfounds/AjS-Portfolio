@@ -26,7 +26,7 @@ const TOC: Toc[] = [
   { id: "s-iterations", num: "06", label: "Revisions & iterations" },
   { id: "s-approach", num: "07", label: "Decision thinking", star: true },
   { id: "s-redesign", num: "08", label: "The redesign" },
-  { id: "s-design", num: "09", label: "Final designs", star: true },
+  { id: "s-design", num: "09", label: "Core flows", star: true },
   { id: "s-impact", num: "10", label: "Impact" },
   { id: "s-reflection", num: "11", label: "Reflection" }
 ];
@@ -614,9 +614,9 @@ export default function CredCareCaseStudy() {
           </div>
         </section>
 
-        {/* 09 Final designs — the whole flow, screens grouped by role */}
+        {/* 09 Core flows — the whole flow, screens grouped by role */}
         <section className="cs-sec" id="s-design">
-          <p className="cs-eyebrow">Final designs</p>
+          <p className="cs-eyebrow">Core flows</p>
           <h2 className="cs-h2">The whole flow, and one honest reason per section</h2>
 
           <h3 className="cs-h3">Information architecture</h3>
