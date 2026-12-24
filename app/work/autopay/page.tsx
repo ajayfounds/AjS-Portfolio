@@ -6,6 +6,7 @@ import ProtoFlow from "@/components/ProtoFlow";
 import InViewOnce from "@/components/InViewOnce";
 import ApArt, { type ArtKey } from "@/components/autopay/ApArt";
 import FlowMap from "@/components/autopay/FlowMap";
+import ScreensBoard from "@/components/autopay/ScreensBoard";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
@@ -753,12 +754,15 @@ export default function AutoPayPage() {
         {/* 08 — Final screens — exactly as designed, in their sequence */}
         <section className="cs-sec" id="s-screens">
           <p className="cs-eyebrow">Final screens</p>
-          <h2 className="cs-h2">Eight screens, each with its design note</h2>
-          <p className="cs-lead">In flow order. Tap any screen or note to open it full size.</p>
+          <h2 className="cs-h2">Eight screens on one board</h2>
+          <p className="cs-lead">Follow the arrows from approving an AutoPay to stopping it. The notes say why each part is there.</p>
 
+          <ScreensBoard />
+
+          <More label="Every design note in full, with its evidence" wide>
           <div className="ap-stage">
             {screens.map((s) => (
-              <figure key={s.id} id={`screen-${s.id}`} className="ap-stage__item">
+              <figure key={s.id} className="ap-stage__item">
                 <div className="cs-plate ap-stage__shot">
                   <img src={`/case/autopay/screen-${s.id}.webp`} alt={s.alt} width={1170} height={s.h} style={{ aspectRatio: `1170 / ${s.h}` }} loading="lazy" decoding="async" />
                 </div>
@@ -776,6 +780,7 @@ export default function AutoPayPage() {
               </figure>
             ))}
           </div>
+          </More>
         </section>
 
         {/* 09 — Before and after */}

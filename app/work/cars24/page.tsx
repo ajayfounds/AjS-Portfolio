@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Montserrat } from "next/font/google";
 import CaseStudyLayout, { type Toc } from "@/components/CaseStudyLayout";
-import { rcFontVars } from "@/lib/rcFonts";
 import C24Bar from "@/components/C24Bar";
 import InViewOnce from "@/components/InViewOnce";
+import { ARCHIVED } from "@/lib/archive";
+import { rcTheme } from "@/lib/rcFonts";
 import type { CSSProperties } from "react";
 
 export const metadata: Metadata = {
@@ -12,16 +12,9 @@ export const metadata: Metadata = {
     "Independent concept. Sellers book an inspection on an online price range and 4 in 10 final offers land below it. Catching variant and condition gaps before booking, with eight decision records and an expected-impact model."
 };
 
-// The page wears the Cars24 Foundations: Montserrat, USAFA Blue as the accent,
-// Russian Violet text, Yellow Orange only where the money goes wrong.
-const montserrat = Montserrat({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-montserrat",
-  display: "swap"
-});
-
-const ACCENT = "#0059A3";
+// The page is the shared project-page theme (rcTheme); Geist, the Superblue accent and the
+// diagrams are Cars24's, in the .c24 rules of globals.css.
+const ACCENT = "#4736FE";
 
 const TOC: Toc[] = [
   { id: "s-overview", num: "01", label: "Overview" },
@@ -31,43 +24,46 @@ const TOC: Toc[] = [
   { id: "s-decisions", num: "05", label: "Decisions", star: true },
   { id: "s-screens", num: "06", label: "UI screens", star: true },
   { id: "s-before-after", num: "07", label: "Before vs after" },
-  { id: "s-design-system", num: "08", label: "Design system" },
-  { id: "s-impact", num: "09", label: "Impact" }
+  ...(ARCHIVED.cars24DesignSystem ? [] : [{ id: "s-design-system", num: "08", label: "Design system" }]),
+  { id: "s-impact", num: ARCHIVED.cars24DesignSystem ? "08" : "09", label: "Impact" }
 ];
 
 type Decision = { t: string; evidence: string; ux: string; biz: string; trade: string; rejected: string };
 
-// The final screens, exported from Figma at 3x, in the file's own order.
+// The final screens at 3x, untouched, in the flow's own order.
 type Screen = { n: string; t: string; f: string; h: number };
 const screenGroups: { t: string; items: Screen[] }[] = [
   {
     t: "Getting to an estimate",
     items: [
-      { n: "1", t: "Car", f: "s01", h: 3087 },
-      { n: "1a", t: "Enter details", f: "s01a", h: 3057 },
-      { n: "2", t: "Variant", f: "s02", h: 2793 },
-      { n: "2a", t: "Variant helper", f: "s02a", h: 2970 },
-      { n: "3", t: "Condition", f: "s03", h: 4065 },
-      { n: "4", t: "Verify number", f: "s04", h: 2532 },
-      { n: "4a", t: "Enter code", f: "s04a", h: 2553 }
+      { n: "1", t: "Car", f: "car", h: 2532 },
+      { n: "1a", t: "Enter details", f: "details", h: 2532 },
+      { n: "2", t: "Variant", f: "variant", h: 2532 },
+      { n: "2a", t: "Variant helper", f: "helper", h: 2532 },
+      { n: "3", t: "Condition", f: "condition", h: 2844 },
+      { n: "4", t: "Verify number", f: "number", h: 2532 },
+      { n: "4a", t: "Enter code", f: "code", h: 2532 }
     ]
   },
   {
     t: "The estimate and the offer",
     items: [
-      { n: "5", t: "Estimate", f: "s05", h: 3984 },
-      { n: "5a", t: "Saved", f: "s05a", h: 2286 },
-      { n: "6", t: "Booked", f: "s06", h: 2736 },
-      { n: "7", t: "Offer", f: "s07", h: 3870 },
-      { n: "8", t: "Declined", f: "s08", h: 2757 }
+      { n: "5", t: "Estimate", f: "estimate", h: 4428 },
+      { n: "5a", t: "Saved", f: "saved", h: 2532 },
+      { n: "5b", t: "Pick a slot", f: "slot", h: 2544 },
+      { n: "6", t: "Booked", f: "booked", h: 3312 },
+      { n: "7", t: "Offer", f: "offer", h: 3900 },
+      { n: "7a", t: "Accepted", f: "accepted", h: 2916 },
+      { n: "8", t: "Declined", f: "declined", h: 2532 }
     ]
   }
 ];
 
 const designSystem = [
-  { f: "colours", t: "Colours", h: 3290 },
-  { f: "typography", t: "Typography", h: 2644 },
-  { f: "components", t: "Components", h: 3044 }
+  { f: "colour", t: "Colours", h: 3848 },
+  { f: "type", t: "Typography", h: 3880 },
+  { f: "parts", t: "Components", h: 4152 },
+  { f: "shape", t: "Shape, space and photos", h: 3784 }
 ];
 
 const decisions: Decision[] = [
@@ -195,19 +191,18 @@ const Dots = ({ n, of, label }: { n: number; of: number; label: string }) => (
 const v = (o: Record<string, string | number>) => o as CSSProperties;
 
 export default function Cars24CaseStudy() {
-  // Rachel shell only: grain page and plain rail; the case study itself keeps its own type and colour
   return (
-    <CaseStudyLayout toc={TOC} accent={ACCENT} className={`cs--rcshell ${rcFontVars}`}>
-      <div className={`c24 ${montserrat.variable}`}>
+    <CaseStudyLayout toc={TOC} accent={ACCENT} className={`${rcTheme} c24-page`}>
+      <div className="c24">
         <section className="cs-hero cs-hero--video">
           <img
             className="cs-hero__video"
-            src="/me/thumbnail_cars24.png"
+            src="/me/thumbnail_cars24.webp"
             alt="Five screens from the redesigned Cars24 sell-car flow: car, variant, condition, estimate and offer"
             loading="eager"
             fetchPriority="high"
-            width={1920}
-            height={1200}
+            width={2880}
+            height={1800}
             decoding="async"
           />
         </section>
@@ -231,9 +226,9 @@ export default function Cars24CaseStudy() {
               marked “assumed” is my own estimate.
             </p>
             <p className="c24-disclaim__key">
-              The UI screens are built with Cars24&apos;s older design system, from before their brand
-              refresh. Everything else, the research, the numbers and the flow, follows the app as it
-              was in November 2026. Only the visual style is from before.
+              The UI screens follow the brand Cars24 moved to in 2025-26. Everything
+              else, the research, the numbers and the flow, follows the app as it was in November
+              2026.
             </p>
           </div>
         </header>
@@ -424,15 +419,15 @@ export default function Cars24CaseStudy() {
           </div>
         </section>
 
-        {/* Complete flow — exported from Figma exactly as designed */}
+        {/* Complete flow — exactly as designed */}
         <section className="cs-sec" id="s-flow">
           <p className="cs-eyebrow">Complete flow</p>
           <figure className="cs-wide c24-flow">
             <img
-              src="/case/cars24/complete-flow.png"
+              src="/case/cars24/flow.webp"
               alt="Complete flow: every screen from the registration number to the seller's answer on the offer, with the decisions where it branches"
-              width={6168}
-              height={2208}
+              width={6040}
+              height={4010}
               loading="lazy"
               decoding="async"
             />
@@ -472,7 +467,7 @@ export default function Cars24CaseStudy() {
         {/* Final UI screens, as exported */}
         <section className="cs-sec" id="s-screens">
           <p className="cs-eyebrow">UI screens</p>
-          <h2 className="cs-h2">Twelve screens, from the car to the answer on the offer</h2>
+          <h2 className="cs-h2">Fourteen screens, from the car to the answer on the offer</h2>
           <p className="cs-note">In flow order. Tap any screen to open it full size.</p>
           {screenGroups.map((g) => (
             <div key={g.t} className="c24-screens">
@@ -555,27 +550,30 @@ export default function Cars24CaseStudy() {
 
         {/* Impact — expected, not measured */}
         {/* Design system, as exported */}
-        <section className="cs-sec" id="s-design-system">
-          <p className="cs-eyebrow">Design system</p>
-          <h2 className="cs-h2">Colours, type and components</h2>
-          <div className="c24-ds">
-            {designSystem.map((d) => (
-              <figure key={d.f} className="cs-plate c24-ds__item">
-                <figcaption className="cs-shot__t">{d.t}</figcaption>
-                <img
-                  src={`/case/cars24/design-system/${d.f}.webp`}
-                  alt={`Cars24 design system: ${d.t.toLowerCase()}`}
-                  width={1800}
-                  height={d.h}
-                  style={{ aspectRatio: `1800 / ${d.h}` }}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </figure>
-            ))}
-          </div>
-          <p className="cs-note">Tap any sheet to open it full size.</p>
-        </section>
+        {/* archived: see lib/archive.ts */}
+        {!ARCHIVED.cars24DesignSystem && (
+          <section className="cs-sec" id="s-design-system">
+            <p className="cs-eyebrow">Design system</p>
+            <h2 className="cs-h2">Colours, type and components</h2>
+            <div className="c24-ds">
+              {designSystem.map((d) => (
+                <figure key={d.f} className="cs-plate c24-ds__item">
+                  <figcaption className="cs-shot__t">{d.t}</figcaption>
+                  <img
+                    src={`/case/cars24/design-system/${d.f}.webp`}
+                    alt={`Cars24 design system: ${d.t.toLowerCase()}`}
+                    width={1800}
+                    height={d.h}
+                    style={{ aspectRatio: `1800 / ${d.h}` }}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </figure>
+              ))}
+            </div>
+            <p className="cs-note">Tap any sheet to open it full size.</p>
+          </section>
+        )}
 
         <section className="cs-sec" id="s-impact">
           <p className="cs-eyebrow">Impact, expected not measured</p>
@@ -678,8 +676,9 @@ export default function Cars24CaseStudy() {
 
           <p className="cs-note c24-credit">
             Unofficial student concept. Not affiliated with or endorsed by CARS24 Services Pvt. Ltd.
-            Visual language follows the CARS24 design system study by Ankit Prakash and Vivek Vikrant
-            Mohanty (Behance, 2020).
+            Visual language follows the look of cars24.com in December 2026 and the CARS24 Rebrand
+            and Redesign 2025 case study by its design team, Ainesh Chhetri, Swastik Acharya, Manthan
+            Kumar, Akshit Malhotra and others (Behance, 2025).
           </p>
         </section>
       </div>
