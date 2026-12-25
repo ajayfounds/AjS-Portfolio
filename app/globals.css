@@ -3738,7 +3738,6 @@ body.pill-cursor .cursor { opacity: 0; }
 .c24-ship li::before { content: ""; position: absolute; left: 0; top: 1px; width: 18px; height: 18px; background: center / contain no-repeat; }
 .c24-ship__c--go li::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%232A6B49'/%3E%3Cpath d='M4.8 8.3l2.2 2.2 4.2-4.6' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .c24-ship__c--stop li::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%23C10007'/%3E%3Cpath d='M4.8 8h6.4' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
-.c24-credit { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--c24-line-soft); }
 
 @media (prefers-reduced-motion: reduce) {
   .c24-slope svg, .c24-bar .c24-bar__track { clip-path: none !important; transition: none !important; }

@@ -24,8 +24,7 @@ const TOC: Toc[] = [
   { id: "s-how", num: "04", label: "How it works" },
   { id: "s-decisions", num: "05", label: "Decisions", star: true },
   { id: "s-screens", num: "06", label: "Final screens", star: true },
-  { id: "s-experiment", num: "07", label: "Experiment" },
-  { id: "s-before-build", num: "08", label: "Before build and sources" }
+  { id: "s-experiment", num: "07", label: "Experiment" }
 ];
 
 const B = Object.fromEntries(ZOMATO_BOARDS.map((b) => [b.id, b]));
@@ -102,11 +101,6 @@ export default function ZomatoPage() {
         <section className="cs-sec ub-sec" id="s-experiment">
           <p className="cs-eyebrow">Experiment</p>
           <Slide slide={B.experiment} />
-        </section>
-
-        <section className="cs-sec ub-sec" id="s-before-build">
-          <p className="cs-eyebrow">Before build and sources</p>
-          <Slide slide={B["before-build"]} />
         </section>
 
       </div>

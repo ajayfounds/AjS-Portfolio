@@ -20,8 +20,8 @@ const TOC: Toc[] = [
   { id: "s-overview", num: "01", label: "Overview" },
   { id: "s-why", num: "02", label: "Why it happens" },
   { id: "s-bet", num: "03", label: "The bet" },
-  { id: "s-flow", num: "04", label: "Complete flow" },
-  { id: "s-decisions", num: "05", label: "Decisions", star: true },
+  { id: "s-decisions", num: "04", label: "Decisions", star: true },
+  { id: "s-flow", num: "05", label: "Complete flow" },
   { id: "s-screens", num: "06", label: "UI screens", star: true },
   { id: "s-before-after", num: "07", label: "Before vs after" },
   ...(ARCHIVED.cars24DesignSystem ? [] : [{ id: "s-design-system", num: "08", label: "Design system" }]),
@@ -419,22 +419,6 @@ export default function Cars24CaseStudy() {
           </div>
         </section>
 
-        {/* Complete flow — exactly as designed */}
-        <section className="cs-sec" id="s-flow">
-          <p className="cs-eyebrow">Complete flow</p>
-          <figure className="cs-wide c24-flow">
-            <img
-              src="/case/cars24/flow.webp"
-              alt="Complete flow: every screen from the registration number to the seller's answer on the offer, with the decisions where it branches"
-              width={6040}
-              height={4010}
-              loading="lazy"
-              decoding="async"
-            />
-          </figure>
-          <p className="cs-note">Tap the flow to open it full size.</p>
-        </section>
-
         {/* Decision records */}
         <section className="cs-sec" id="s-decisions">
           <p className="cs-eyebrow">Decision records</p>
@@ -461,6 +445,22 @@ export default function Cars24CaseStudy() {
               </article>
             ))}
           </div>
+        </section>
+
+        {/* Complete flow — exactly as designed */}
+        <section className="cs-sec" id="s-flow">
+          <p className="cs-eyebrow">Complete flow</p>
+          <figure className="cs-wide c24-flow">
+            <img
+              src="/case/cars24/flow.webp"
+              alt="Complete flow: every screen from the registration number to the seller's answer on the offer, with the decisions where it branches"
+              width={6040}
+              height={4010}
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
+          <p className="cs-note">Tap the flow to open it full size.</p>
         </section>
 
         {/* Before vs after */}
@@ -673,13 +673,6 @@ export default function Cars24CaseStudy() {
               </ul>
             </div>
           </div>
-
-          <p className="cs-note c24-credit">
-            Unofficial student concept. Not affiliated with or endorsed by CARS24 Services Pvt. Ltd.
-            Visual language follows the look of cars24.com in December 2026 and the CARS24 Rebrand
-            and Redesign 2025 case study by its design team, Ainesh Chhetri, Swastik Acharya, Manthan
-            Kumar, Akshit Malhotra and others (Behance, 2025).
-          </p>
         </section>
       </div>
     </CaseStudyLayout>
