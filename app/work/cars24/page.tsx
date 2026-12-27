@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import CaseStudyLayout, { type Toc } from "@/components/CaseStudyLayout";
 import C24Bar from "@/components/C24Bar";
+import Constraints from "@/components/cars24/Constraints";
 import InViewOnce from "@/components/InViewOnce";
 import { ARCHIVED } from "@/lib/archive";
 import { rcTheme } from "@/lib/rcFonts";
@@ -20,12 +21,13 @@ const TOC: Toc[] = [
   { id: "s-overview", num: "01", label: "Overview" },
   { id: "s-why", num: "02", label: "Why it happens" },
   { id: "s-bet", num: "03", label: "The bet" },
-  { id: "s-decisions", num: "04", label: "Decisions", star: true },
-  { id: "s-flow", num: "05", label: "Complete flow" },
-  { id: "s-screens", num: "06", label: "UI screens", star: true },
-  { id: "s-before-after", num: "07", label: "Before vs after" },
-  ...(ARCHIVED.cars24DesignSystem ? [] : [{ id: "s-design-system", num: "08", label: "Design system" }]),
-  { id: "s-impact", num: ARCHIVED.cars24DesignSystem ? "08" : "09", label: "Impact" }
+  { id: "s-constraints", num: "04", label: "Constraints" },
+  { id: "s-decisions", num: "05", label: "Decisions", star: true },
+  { id: "s-flow", num: "06", label: "Complete flow" },
+  { id: "s-screens", num: "07", label: "UI screens", star: true },
+  { id: "s-before-after", num: "08", label: "Before vs after" },
+  ...(ARCHIVED.cars24DesignSystem ? [] : [{ id: "s-design-system", num: "09", label: "Design system" }]),
+  { id: "s-impact", num: ARCHIVED.cars24DesignSystem ? "09" : "10", label: "Impact" }
 ];
 
 type Decision = { t: string; evidence: string; ux: string; biz: string; trade: string; rejected: string };
@@ -417,6 +419,13 @@ export default function Cars24CaseStudy() {
               still book?
             </p>
           </div>
+        </section>
+
+        {/* Constraints */}
+        <section className="cs-sec" id="s-constraints">
+          <p className="cs-eyebrow">Constraints</p>
+          <h2 className="cs-h2">Three things that weren’t mine to change</h2>
+          <Constraints />
         </section>
 
         {/* Decision records */}

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useLenis } from "lenis/react";
 
-type Group = { key: string; label: string };
+type Group = { key: string; label: string; count: number };
 
 // Jump between the three groups inside My Work. One copy sits beside the
 // heading; a second one docks at the bottom of the screen once the first has
@@ -14,20 +14,23 @@ export default function WorkSwitch({ groups, dock = false }: { groups: Group[]; 
   const [active, setActive] = useState(groups[0]?.key);
   const [docked, setDocked] = useState(false);
   const inlineRef = useRef<HTMLElement>(null);
+  const dockRef = useRef<HTMLElement>(null);
   const lenis = useLenis();
 
-  // which group is under the middle of the screen (checked on scroll, once a frame)
+  // which group is under the middle of the screen, and how far through it the reader is
+  // (checked on scroll, once a frame; the line reads --at straight from CSS, so nothing re-renders)
   useEffect(() => {
     let raf = 0;
     const check = () => {
       raf = 0;
       const mid = window.innerHeight * 0.45;
-      let found = groups[0]?.key;
+      let found = groups[0]?.key, at = 0;
       for (const g of groups) {
-        const el = document.getElementById(`work-${g.key}`);
-        if (el && el.getBoundingClientRect().top <= mid) found = g.key;
+        const r = document.getElementById(`work-${g.key}`)?.getBoundingClientRect();
+        if (r && r.top <= mid) { found = g.key; at = Math.min(1, (mid - r.top) / r.height); }
       }
       setActive(found);
+      dockRef.current?.style.setProperty("--at", at.toFixed(3));
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(check); };
     check();
@@ -90,8 +93,12 @@ export default function WorkSwitch({ groups, dock = false }: { groups: Group[]; 
           tabIndex={dock && !docked ? -1 : undefined}
           onClick={() => go(g.key)}
         >
-          {on && <motion.span layoutId={`wswitch-${id}`} className="wswitch__thumb" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+          {on && (
+            <motion.span layoutId={`wswitch-${id}`} className="wswitch__thumb" transition={{ type: "spring", duration: 0.4, bounce: 0 }} aria-hidden />
+          )}
           <span className="wswitch__label">{g.label}</span>
+          <span className="wswitch__n" aria-label={`${g.count} projects`}>{g.count}</span>
+          {dock && <span className="wswitch__at" aria-hidden />}
         </button>
       );
     });
@@ -105,7 +112,7 @@ export default function WorkSwitch({ groups, dock = false }: { groups: Group[]; 
   }
   return (
     <div className="wswitch-dock" aria-hidden={!docked}>
-      <nav className={`wswitch wswitch--dock${docked ? " is-shown" : ""}`} aria-label="Jump to a group of work, floating">
+      <nav ref={dockRef} className={`wswitch wswitch--dock${docked ? " is-shown" : ""}`} aria-label="Jump to a group of work, floating">
         {pills("dock")}
       </nav>
     </div>

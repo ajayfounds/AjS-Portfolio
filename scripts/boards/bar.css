@@ -1,0 +1,19 @@
+/* How the toolbar under every board fits its width. Each board keeps its own colours, type and corners. */
+.bar,.bar *{box-sizing:border-box}
+.bar{user-select:none;-webkit-user-select:none}
+.bar .side{display:flex;gap:8px;flex:none}
+.bar .end{margin-left:auto}
+.bar .ic,.bar #prev{width:44px;padding:0}
+.bar button:disabled{opacity:.35;cursor:default}
+@media (max-width:1160px){.bar{gap:12px}.bar #full{width:44px;padding:0}.bar #full .lbl{display:none}}
+@media (max-width:1060px){.bar .nums{gap:0}.bar .nums button{min-width:36px;width:auto;padding:0 8px}.bar .side{gap:6px}}
+@media (max-width:930px){.bar .nums{display:none}.bar .count{display:block}}
+@media (max-width:680px){.bar #all svg{display:none}.bar #all{padding:0 14px}.bar .side{gap:6px}}
+@media (max-width:570px){
+  .bar{height:auto;flex-wrap:wrap;gap:8px;padding:8px 12px 12px}
+  .bar .side{gap:8px}
+  .bar .count{margin-left:auto;font-size:14px}
+  .bar .end{flex:1 0 100%;margin:0}
+  .bar #all{flex:1 1 auto;padding:0 8px}.bar #all svg{display:block}
+}
+@media (max-width:340px){.bar{padding:8px 8px 10px}.bar .side{gap:6px}.bar #all svg{display:none}}

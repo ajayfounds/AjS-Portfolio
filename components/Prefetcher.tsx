@@ -10,12 +10,15 @@
  * So when someone opens a case study, its visuals are already on disk.
  *
  * Polite by design: a few files at a time, low fetch priority, pauses while the tab
- * is hidden, stops on data-saver or 2G, and skips video on slow connections.
+ * is hidden, waits for the page's own screen boards, stops on data-saver or 2G, and skips
+ * video on slow connections. Phones skip it altogether: every project's images and videos
+ * are well over 50 MB, which slowed the page being read and could make the browser drop it.
  */
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { projects, workGroups } from "@/lib/data";
+import { onPhone } from "@/lib/device";
 
 type Conn = { saveData?: boolean; effectiveType?: string };
 const conn = () => (navigator as Navigator & { connection?: Conn }).connection;
@@ -57,7 +60,8 @@ function itemsFrom(html: string, base: string): Item[] {
       const sources = Array.from(el.querySelectorAll("source"));
       const pick = sources.find((s) => (webm ? true : !/webm/.test(s.type))) ?? sources[0];
       const src = pick?.getAttribute("src") ?? el.getAttribute("src");
-      if (src) out.push({ kind: "video", src: abs(src) });
+      // a long film buffers on its own page instead
+      if (src && !el.hasAttribute("data-late")) out.push({ kind: "video", src: abs(src) });
     } else {
       const m = /url\(["']?([^"')]+)["']?\)/.exec(el.style.backgroundImage);
       if (m) out.push({ kind: "img", src: abs(m[1]) });
@@ -94,7 +98,7 @@ export default function Prefetcher() {
   useEffect(() => {
     let cancelled = false;
     const c = conn();
-    if (c?.saveData || /(^|-)2g$/.test(c?.effectiveType ?? "")) return;
+    if (onPhone() || c?.saveData || /(^|-)2g$/.test(c?.effectiveType ?? "")) return;
     const slow = c?.effectiveType === "3g";
 
     const run = async () => {
@@ -104,6 +108,7 @@ export default function Prefetcher() {
         Promise.all(pending.map((i) => new Promise((r) => { i.addEventListener("load", r, { once: true }); i.addEventListener("error", r, { once: true }); }))),
         new Promise((r) => setTimeout(r, 8000))
       ]);
+      for (let i = 0; i < 40 && document.querySelector('iframe[data-board="wait"]'); i++) await new Promise((r) => setTimeout(r, 250));
       await idle();
       // 3. every other page, in order
       for (const route of routes()) {

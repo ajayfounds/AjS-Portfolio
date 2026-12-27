@@ -8,6 +8,7 @@
  * The number always moves (real progress or an easing time curve, whichever is further),
  * holds under 100 until everything is in, never sits under ~1.1s (so it reads as a
  * moment, not a flash) and never waits past 6s, so a slow file can't trap a visitor.
+ * On a phone it only waits for the first two screens of the page, and 3.5s at most.
  * Then the sheet slides up and the page rises in underneath.
  *
  * Look taken from the reference recording: big serif digits that tick up, an
@@ -19,22 +20,27 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useLenis } from "lenis/react";
 import { usePathname } from "next/navigation";
 import { favorites } from "@/lib/data";
+import { onPhone } from "@/lib/device";
 import { rcFontVars } from "@/lib/rcFonts";
 
 const MIN_MS = 1100;
 const MAX_MS = 6000;
+const MAX_MS_PHONE = 3500;
 
 function collect(pathname: string) {
   const urls = new Set<string>();
-  const imgs = Array.from(document.images);
+  const reach = onPhone() ? window.innerHeight * 2 : Infinity;
+  const near = (el: Element) => reach === Infinity || el.getBoundingClientRect().top < reach;
+  const imgs = Array.from(document.images).filter(near);
   imgs.forEach((img) => { if (img.loading === "lazy") img.loading = "eager"; });
   document.querySelectorAll<HTMLElement>("[style*='background-image']").forEach((el) => {
+    if (!near(el)) return;
     const m = /url\(["']?([^"')]+)["']?\)/.exec(el.style.backgroundImage);
     if (m) urls.add(m[1]);
   });
   // the About carousel shows one shelf at a time; load every cover now
-  if (pathname.startsWith("/about")) favorites.forEach((c) => c.items.forEach((f) => urls.add(f.img)));
-  const videos = Array.from(document.querySelectorAll<HTMLVideoElement>("video"));
+  if (reach === Infinity && pathname.startsWith("/about")) favorites.forEach((c) => c.items.forEach((f) => urls.add(f.img)));
+  const videos = Array.from(document.querySelectorAll<HTMLVideoElement>("video:not([data-late])")).filter(near);
   videos.forEach((v) => { if (v.preload !== "auto") { v.preload = "auto"; if (v.readyState === 0) v.load(); } });
   return { imgs, urls: Array.from(urls), videos };
 }
@@ -123,11 +129,14 @@ export default function Loader() {
   useEffect(() => {
     const root = document.documentElement;
     root.classList.add("ld-on");
-    const t0 = performance.now();
+    // counted from when the page began to open: the sheet is up from the first paint, so on a
+    // slow phone, where the files are in before this runs, the wait isn't served twice
+    const t0 = 0;
+    const phone = onPhone();
     let shown = 0, timer = 0;
 
     track(pathname, (done, total) => { target.current = (done / total) * 100; }).then(() => { finished.current = true; });
-    const cap = window.setTimeout(() => { finished.current = true; }, MAX_MS);
+    const cap = window.setTimeout(() => { finished.current = true; }, phone ? MAX_MS_PHONE : MAX_MS);
 
     // the count always moves: it follows the real downloads or an easing time curve,
     // whichever is further, holds just under 100 until everything is in, then runs home
@@ -136,7 +145,7 @@ export default function Loader() {
       const curve = 94 * (1 - Math.exp(-elapsed / 1500));
       const done = finished.current && elapsed >= MIN_MS;
       const goal = done ? 100 : Math.min(97, Math.max(target.current, curve));
-      if (shown < goal) shown = Math.min(goal, shown + Math.max(done ? 4 : 1, Math.round((goal - shown) * (done ? 0.45 : 0.3))));
+      if (shown < goal) shown = Math.min(goal, shown + Math.max(done ? (phone ? 10 : 4) : 1, Math.round((goal - shown) * (done ? (phone ? 0.6 : 0.45) : 0.3))));
       setN(shown);
       if (shown >= 100) {
         timer = window.setTimeout(() => {
@@ -151,7 +160,7 @@ export default function Loader() {
             (window as Window & { __ldDone?: boolean }).__ldDone = true;
             window.dispatchEvent(new Event("ld:done"));
           }, 1000);
-        }, 420);
+        }, phone ? 220 : 420);
         return;
       }
       timer = window.setTimeout(step, 150);

@@ -4,10 +4,11 @@ export const site = {
   initials: "AS",
   role: "Product Designer",
   affiliation: "B.Tech CSE @ JSSATEN",
+  affiliationShort: "BTech @JSSATEN '26",
   location: "Noida / New Delhi",
   status: "Open to work",
   email: "ajaysriacads@gmail.com",
-  statement: "A designer guided by clarity and purpose, shaping ideas with intention and transforming structure into visual meaning.",
+  statement: "A Product designer who values Business metrics, thinks in systems, and believes in shipping instead of handoff.",
   bioLine: "Previous intern @Shyphan AI Solutions \ @GDG-New Delhi @Edunet Foundation \ @JSSATEN-PFC @WoB '25 @GSSoC '24",
   previous: {
     label: "Previous intern",
@@ -204,7 +205,7 @@ export const projects: Project[] = [
   {
     num: "06",
     group: "thinking",
-    rank: 3,
+    rank: 4,
     name: "Cars24 Sell Car",
     cat: "Automotive · Independent concept",
     tags: ["Product thinking", "Research"],
@@ -257,7 +258,7 @@ export const projects: Project[] = [
   {
     num: "09",
     group: "thinking",
-    rank: 4,
+    rank: 1,
     name: "PhonePe AutoPay",
     cat: "Fintech · Independent concept",
     tags: ["Product thinking", "Research"],
@@ -275,7 +276,7 @@ export const projects: Project[] = [
   {
     num: "10",
     group: "thinking",
-    rank: 2,
+    rank: 3,
     name: "Uber Auto",
     cat: "Mobility · Independent concept",
     tags: ["Product thinking", "Research"],
@@ -293,7 +294,7 @@ export const projects: Project[] = [
   {
     num: "11",
     group: "thinking",
-    rank: 1,
+    rank: 2,
     name: "MakeMyTrip",
     cat: "Travel · Independent concept",
     tags: ["Product thinking", "Research"],

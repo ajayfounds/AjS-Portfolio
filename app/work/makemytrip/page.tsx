@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { rcTheme } from "@/lib/rcFonts";
+import BoardFrame from "@/components/BoardFrame";
+import { boardUrl } from "@/lib/boards";
+import QuoteStrip from "@/components/QuoteStrip";
+import Constraints from "@/components/mmt/Constraints";
 import CaseStudyLayout, { type Toc } from "@/components/CaseStudyLayout";
 import Slide from "@/components/BoardSlide";
 import { MMT_BOARDS } from "@/components/mmt/boards";
@@ -26,10 +30,11 @@ const TOC: Toc[] = [
   { id: "s-tokyo", num: "04", label: "One night in Tokyo" },
   { id: "s-three-facts", num: "05", label: "Three facts, one word" },
   { id: "s-concept", num: "06", label: "The concept" },
-  { id: "s-decisions", num: "07", label: "Decisions", star: true },
-  { id: "s-screens", num: "08", label: "Final screens", star: true },
-  { id: "s-before-after", num: "09", label: "Before and after" },
-  { id: "s-measuring", num: "10", label: "Measuring it" }
+  { id: "s-constraints", num: "07", label: "Constraints" },
+  { id: "s-decisions", num: "08", label: "Decisions", star: true },
+  { id: "s-screens", num: "09", label: "Final screens", star: true },
+  { id: "s-before-after", num: "10", label: "Before and after" },
+  { id: "s-measuring", num: "11", label: "Measuring it" }
 ];
 
 const B = Object.fromEntries(MMT_BOARDS.map((b) => [b.id, b]));
@@ -67,6 +72,8 @@ export default function MakeMyTripPage() {
           <div className="cs-meta__col"><span className="cs-meta__k">Skills</span><span className="cs-meta__v">Product thinking · Desk research · Service design · UX writing</span></div>
         </div>
 
+        <QuoteStrip />
+
         <section className="cs-sec ub-sec" id="s-problem">
           <p className="cs-eyebrow">Problem statement</p>
           <Problem />
@@ -92,6 +99,11 @@ export default function MakeMyTripPage() {
           <Slide slide={B["five-states"]} />
         </section>
 
+        <section className="cs-sec ub-sec" id="s-constraints">
+          <p className="cs-eyebrow">Constraints</p>
+          <Constraints />
+        </section>
+
         <section className="cs-sec ub-sec" id="s-decisions">
           <p className="cs-eyebrow">Decisions</p>
           <Slide slide={B.decisions} />
@@ -102,32 +114,20 @@ export default function MakeMyTripPage() {
           <div className="mt-boards">
             <div>
               <div className="ub-board">
-                <iframe
-                  src="/case/mmt/screens-board.html"
-                  title="Arrival assurance, six guest screens and the flow"
-                  loading="lazy"
-                  allow="fullscreen"
-                  allowFullScreen
-                />
+                <BoardFrame src="/case/mmt/screens-board.html" title="Arrival assurance, six guest screens and the flow" />
               </div>
               <p className="cs-note ub-note">
-                What the guest sees. Drag to look around, tap a screen to go to it, or walk through with the arrows.{" "}
-                <a href="/case/mmt/screens-board.html" target="_blank" rel="noopener">Open the board on its own page</a>.
+                What the guest sees. Drag or swipe to look around, and tap a screen to go to it. To zoom, pinch, Ctrl + scroll or use the + and − buttons.{" "}
+                <a href={boardUrl("/case/mmt/screens-board.html")} target="_blank" rel="noopener">Open the board on its own page</a>.
               </p>
             </div>
             <div>
               <div className="ub-board">
-                <iframe
-                  src="/case/mmt/desk-board.html"
-                  title="Arrival assurance, the support desk"
-                  loading="lazy"
-                  allow="fullscreen"
-                  allowFullScreen
-                />
+                <BoardFrame src="/case/mmt/desk-board.html" title="Arrival assurance, the support desk" />
               </div>
               <p className="cs-note ub-note">
                 What Riya, the support agent, sees. The six notes open one at a time.{" "}
-                <a href="/case/mmt/desk-board.html" target="_blank" rel="noopener">Open the desk on its own page</a>.
+                <a href={boardUrl("/case/mmt/desk-board.html")} target="_blank" rel="noopener">Open the desk on its own page</a>.
               </p>
             </div>
           </div>

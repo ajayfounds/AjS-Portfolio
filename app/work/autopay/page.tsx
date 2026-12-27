@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { Inter, Libre_Baskerville, IBM_Plex_Mono } from "next/font/google";
 import { rcTheme } from "@/lib/rcFonts";
+import QuoteStrip from "@/components/QuoteStrip";
 import CaseStudyLayout, { type Toc } from "@/components/CaseStudyLayout";
 import ProtoFlow from "@/components/ProtoFlow";
 import InViewOnce from "@/components/InViewOnce";
 import ApArt, { type ArtKey } from "@/components/autopay/ApArt";
+import Film from "@/components/autopay/Film";
 import FlowMap from "@/components/autopay/FlowMap";
 import ScreensBoard from "@/components/autopay/ScreensBoard";
 import type { ReactNode } from "react";
@@ -33,12 +35,13 @@ const TOC: Toc[] = [
   { id: "s-evidence", num: "03", label: "Evidence" },
   { id: "s-journey", num: "04", label: "Journey today" },
   { id: "s-root", num: "05", label: "Root cause" },
-  { id: "s-flow", num: "06", label: "Core flows", star: true },
-  { id: "s-decisions", num: "07", label: "Decisions", star: true },
-  { id: "s-screens", num: "08", label: "Final screens", star: true },
-  { id: "s-before-after", num: "09", label: "Before and after" },
-  { id: "s-impact", num: "10", label: "Measuring impact" },
-  { id: "s-next", num: "11", label: "Risks and next" }
+  { id: "s-decisions", num: "06", label: "Decisions", star: true },
+  { id: "s-screens", num: "07", label: "Final screens", star: true },
+  { id: "s-flow", num: "08", label: "Core flows", star: true },
+  { id: "s-constraints", num: "09", label: "Constraints" },
+  { id: "s-before-after", num: "10", label: "Before and after" },
+  { id: "s-impact", num: "11", label: "Measuring impact" },
+  { id: "s-next", num: "12", label: "Risks and next" }
 ];
 
 /* ---------- claim tags: the file's own legend ---------- */
@@ -237,20 +240,53 @@ const screens = [
   { id: "3", h: 3000, t: "Stop sheet", alt: "Stop paying Youtube? sheet. Payments: active, held by your bank. Youtube plan: we can't see it, held by Youtube. Options: Stop the payments, Stop and cancel with Youtube, Stop when the trial ends (for trials), Pause for now. Button: Stop payments with UPI PIN.", note: "D3 · Stop sheet. A single Cancel button covered two different actions. Each option now says what it does before anyone picks it, and none is styled as the default.", nh: "Decision 3: Stop sheet", nev: "E10, E7", nq: "Question 2", np: ["One Cancel button used to cover two different things. Now each option tells you what it does before you pick it, and none of them looks like the default.", "Your plan may keep running, because revoking a mandate doesn't end it and the app can't see Youtube's side. Stop when the trial ends needs a scheduler, so it stays off until it can't fail without anyone noticing."] },
   { id: "4", h: 2760, t: "Payments stopped", alt: "Payments stopped. Done: Youtube can no longer charge this account, stopped 14 Nov 8:12 pm, confirmed with your bank. Still to do: your Youtube plan may still be running. Open Youtube, or I've already cancelled with Youtube. A note that stopping doesn't refund past payments.", note: "D4 · Status. Today the flow ends at AutoPay cancelled. This screen splits the result into what the bank confirmed and what only Youtube can confirm.", nh: "Decision 4: Status", nev: "E10", nq: undefined, np: ["Today the flow just ends at AutoPay cancelled. This screen splits that into what the bank confirmed and what only Youtube can confirm.", "I've cancelled it already is saved as something you told us, with a date, so later the AutoPay can say you told us you did this on 14 Nov. It's never shown as checked."] },
   { id: "5", h: 2580, t: "Closed account", alt: "Spotify AutoPay. We can't change this AutoPay: the linked Airtel Payments Bank account is closed, so there's no UPI PIN to authorise a change. What you can do: Airtel Payments Bank can stop it with the reference shown, with a copy button and a contact button.", note: "D5 · Closed account. The app can't fix this. It can say who can, and hand over the mandate reference that conversation will need.", nh: "Decision 5: Closed account", nev: "E15, E1", nq: undefined, np: ["This one comes from a single case in my notes: a closed account, mandates still registered, and no PIN to approve any change.", "The app can't fix that. What it can do is tell you who can, and hand you the mandate reference they'll ask for."] },
-  { id: "6", h: 2700, t: "Managed in another app", alt: "AstroTalk AutoPay details, next charge ₹199 on 8 Dec 2026. Managed in GPay: only the app that created a payment permission can change it. Button: Open GPay at this AutoPay. Don't have GPay? Your bank can stop it with the reference shown.", note: "D6 · Another app. A mandate can only be changed in the app that created it, so the screen says why, opens GPay at this AutoPay, and gives the bank's route.", nh: "Decision 6: Another app", nev: "E3, E4, E5", nq: undefined, np: ["A mandate can only be changed in the app that created it, and reports from June and August 2026 say that's still true. So the screen says why, opens GPay right at this AutoPay, and shows the bank's route for people who don't use GPay anymore.", "Once moving between apps goes live, the main button becomes Move it to PhonePe. The flow section above shows that version."] },
+  { id: "6", h: 2700, t: "Managed in another app", alt: "AstroTalk AutoPay details, next charge ₹199 on 8 Dec 2026. Managed in GPay: only the app that created a payment permission can change it. Button: Open GPay at this AutoPay. Don't have GPay? Your bank can stop it with the reference shown.", note: "D6 · Another app. A mandate can only be changed in the app that created it, so the screen says why, opens GPay at this AutoPay, and gives the bank's route.", nh: "Decision 6: Another app", nev: "E3, E4, E5", nq: undefined, np: ["A mandate can only be changed in the app that created it, and reports from June and August 2026 say that's still true. So the screen says why, opens GPay right at this AutoPay, and shows the bank's route for people who don't use GPay anymore.", "Once moving between apps goes live, the main button becomes Move it to PhonePe. The flow section below shows that version."] },
   { id: "6b", h: 2280, t: "Back from GPay", alt: "Back from GPay sheet over the AstroTalk AutoPay: did you manage to stop it there? Options: Yes I stopped it, I couldn't stop it, I'm not sure. A note that the app will check the bank's record. Bank record 2 minutes ago: still active.", note: "D6 · Back from GPay. PhonePe asks what happened and then checks the bank's record. It doesn't assume the cancellation worked.", nh: "Decision 6: Back from GPay", nev: undefined, nq: "Question 2", np: ["When you come back from GPay, PhonePe asks what happened, then checks the bank's record. It doesn't assume the cancellation worked.", "Showing a success it never saw would just repeat the original problem, this time with PhonePe's name on it."] },
   { id: "7", h: 2640, t: "Payment details", alt: "Payment details: ₹699 paid to Youtube on 12 Dec 2026 from Axis Bank. Paid automatically, from your Youtube AutoPay approved on 12 Nov, next charge on 12 Jan 2027, with See or stop this AutoPay. Transaction ID, AutoPay reference, your reminder (9 Dec) and the bank notice (11 Dec). Something wrong with this payment?", note: "D7 · Receipt. The receipt links to the AutoPay behind it and shows both reminders that went out. The dispute button stays, but it's no longer the only thing to press.", nh: "Decision 7: Receipt", nev: "E1, E11", nq: undefined, np: ["Most people find out about an AutoPay when money leaves. So the receipt now links to the AutoPay behind it and shows both reminders that went out: ours three days before, and the bank's notice the day before.", "The dispute button is still there. It's just not the only thing to press anymore."] }
 ];
 
-const metrics = [
-  { id: "Metric 1", role: "North Star · lagging", dir: "down", t: "Disputes on AutoPay debits, per 10,000 active AutoPays", base: "Baseline: a bank partner's dispute log. Not known to me" },
-  { id: "Metric 2", role: "Input metric · leading", dir: "up", t: "Stops followed within 7 days by I've cancelled it already, or by opening Youtube", base: "Baseline: nothing to compare with" },
-  { id: "Metric 3", role: "Input metric · leading", dir: "up", t: "Debit receipts where the person opened the AutoPay within 24 hours", base: "Baseline: no link exists today" },
-  { id: "Metric 4", role: "Context metric", dir: "watch", t: "Trial approvals where the charge dates were on screen at the PIN", base: "For context only" }
+/* what was fixed before the design started, and what the design does about it */
+type Constraint = { art: ArtKey; who: string; t: string; d: string; to: string; toLabel: string; k?: Kind };
+const constraints: Constraint[] = [
+  {
+    art: "made", who: "UPI", t: "Only the app that created an AutoPay can change it", k: "rep",
+    d: "PhonePe can't stop one made in GPay, so the screen says why and opens GPay at that AutoPay.", to: "screen-6", toLabel: "Screen 6"
+  },
+  {
+    art: "split", who: "The merchant", t: "Stopping the payments doesn't end the plan", k: "fact",
+    d: "The merchant holds the plan and PhonePe can't see it. The result shows what the bank confirmed, then says the plan may still be running.", to: "screen-4", toLabel: "Screen 4"
+  },
+  {
+    art: "once", who: "RBI", t: "Once it's approved, a debit up to ₹15,000 needs no PIN", k: "fact",
+    d: "Approving is the one time the person has to stop and enter a PIN, so the first full charge and its date go there.", to: "screen-1", toLabel: "Screen 1"
+  },
+  {
+    art: "nopin", who: "The bank", t: "A closed account has no PIN to approve a change with", k: "rep",
+    d: "Nothing in the app can fix that. The screen names the bank that can, and gives the reference they'll ask for.", to: "screen-5", toLabel: "Screen 5"
+  },
+  {
+    art: "nodata", who: "My access", t: "I had no data from PhonePe",
+    d: "I marked every number I picked as an assumption. With no baseline to compare against, I don't claim a result.", to: "s-impact", toLabel: "Measuring impact"
+  },
+  {
+    art: "public", who: "My research", t: "I worked alone, from public sources",
+    d: "I built the journey from help pages and reported cases. I didn't watch anyone go through it or check the live apps, so it only shows where things could go wrong.", to: "s-journey", toLabel: "Journey today"
+  }
 ];
 
-const DIR_GLYPH: Record<string, string> = { down: "↓", up: "↑", watch: "~" };
-const DIR_LABEL: Record<string, string> = { down: "Down", up: "Up", watch: "Watch" };
+const metrics = [
+  { id: "Metric 1", role: "North Star", kind: "Lagging", dir: "down", t: "Disputes on AutoPay debits, per 10,000 active AutoPays" },
+  { id: "Metric 2", role: "Input metric", kind: "Leading", dir: "up", t: "Stops where the person also deals with the plan within 7 days, by opening Youtube or saying they've cancelled there" },
+  { id: "Metric 3", role: "Input metric", kind: "Leading", dir: "up", t: "Debit receipts where the person opened the AutoPay within 24 hours" },
+  { id: "Metric 4", role: "Context metric", kind: "", dir: "watch", t: "Trial approvals where the charge dates were on screen at the PIN" }
+];
+
+const DIR_ART: Record<string, ReactNode> = {
+  down: <path d="M12 4v16M5.5 13.5 12 20l6.5-6.5" />,
+  up: <path d="M12 20V4M5.5 10.5 12 4l6.5 6.5" />,
+  watch: <path d="M4 13.5c2.4-4.4 5.2-4.4 8-1.5s5.6 2.9 8-1.5" />
+};
+const DIR_LABEL: Record<string, string> = { down: "Should go down", up: "Should go up", watch: "Watched for context" };
 
 /* ---------- the problem, and what has to be true: a line each, detail folded ---------- */
 
@@ -340,8 +376,10 @@ export default function AutoPayPage() {
           <div className="cs-meta__col"><span className="cs-meta__k">Role</span><span className="cs-meta__v">Product Designer</span></div>
           <div className="cs-meta__col"><span className="cs-meta__k">Timeline</span><span className="cs-meta__v">Nov 2026</span></div>
           <div className="cs-meta__col"><span className="cs-meta__k">Team</span><span className="cs-meta__v">Solo</span></div>
-          <div className="cs-meta__col"><span className="cs-meta__k">Skills</span><span className="cs-meta__v">Product thinking · Desk research · Service mapping · UX writing · Decision records</span></div>
+          <div className="cs-meta__col"><span className="cs-meta__k">Skills</span><span className="cs-meta__v">Product thinking · System thinking · UX writing · Decision records</span></div>
         </div>
+
+        <QuoteStrip />
 
         {/* 01 — Problem and scope */}
         <section className="cs-sec" id="s-overview">
@@ -378,7 +416,9 @@ export default function AutoPayPage() {
             </p>
           </More>
 
-          <div className="ap-frame">
+          <Film />
+
+          <div className="ap-frame" id="ap-depth">
             {frame.map((f) => (
               <div key={f.k} className="ap-frame__c">
                 <ApArt k={f.art} />
@@ -636,7 +676,88 @@ export default function AutoPayPage() {
           </More>
         </section>
 
-        {/* 06 — Core flows */}
+        {/* 06 — Decisions */}
+        <section className="cs-sec" id="s-decisions">
+          <p className="cs-eyebrow">Decisions, reasons and trade-offs</p>
+          <h2 className="cs-h2">Seven decisions, and what each one costs</h2>
+          <ul className="ap-dkey" aria-label="Key">
+            <li><b className="ap-sign ap-sign--plus" aria-hidden>+</b><span className="ap-dkey__k">For the person</span><span className="ap-dkey__s">What gets easier for them</span></li>
+            <li><b className="ap-sign ap-sign--biz" aria-hidden>₹</b><span className="ap-dkey__k">For the business</span><span className="ap-dkey__s">Why PhonePe gains from it</span></li>
+            <li><b className="ap-sign ap-sign--cost" aria-hidden>−</b><span className="ap-dkey__k">What it costs</span><span className="ap-dkey__s">What the decision gives up</span></li>
+          </ul>
+
+          <div className="ap-decisions">
+            {decisions.map((d) => (
+              <article key={d.id} className="ap-card ap-dec">
+                <div className="ap-dec__top">
+                  <span className="ap-tag ap-tag--id">{d.id}</span>
+                  <a className="ap-dec__s" href={`#${d.anchor}`}>{d.s}</a>
+                </div>
+                <p className="ap-dec__t">{d.t}</p>
+                <ul className="ap-dec__rows">
+                  <li><b className="ap-sign ap-sign--plus" aria-label="For the person">+</b>{d.plus}</li>
+                  <li><b className="ap-sign ap-sign--biz" aria-label="For the business">₹</b>{d.biz}</li>
+                  <li><b className="ap-sign ap-sign--cost" aria-label="What it costs">−</b>{d.cost}</li>
+                </ul>
+                <details className="ap-dec__more">
+                  <summary>Reasoning</summary>
+                  <p>{d.full}</p>
+                  <p><b>Person.</b> {d.fullPlus}</p>
+                  <p><b>Business.</b> {d.fullBiz}</p>
+                  <p><b>Cost.</b> {d.fullCost}</p>
+                  {(d.hyp || d.fact) && (
+                    <span className="ap-tags">
+                      {d.hyp && <Tag k="hyp">Hypothesis</Tag>}
+                      {d.fact && <Tag k="fact">Fact</Tag>}
+                    </span>
+                  )}
+                </details>
+              </article>
+            ))}
+            <article className="ap-card ap-dec ap-dec--dropped">
+              <p className="ap-dec__k">Considered and dropped</p>
+              <ul className="ap-dropped">
+                <li><s>A Stop everything button</s><span>Makes stopping an SIP by accident too easy</span></li>
+                <li><s>Marking the plan cancelled on return from Youtube</s><span>The app has no way to know</span></li>
+                <li><s>Move it to PhonePe on screen 6, now</s><span>Moving between apps isn&apos;t confirmed live</span></li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        {/* 07 — Final screens — exactly as designed, in their sequence */}
+        <section className="cs-sec" id="s-screens">
+          <p className="cs-eyebrow">Final screens</p>
+          <h2 className="cs-h2">Eight screens on one board</h2>
+          <p className="cs-lead">Follow the arrows from approving an AutoPay to stopping it. The notes say why each part is there.</p>
+
+          <ScreensBoard />
+
+          <More label="Every design note in full, with its evidence" wide>
+          <div className="ap-stage">
+            {screens.map((s) => (
+              <figure key={s.id} className="ap-stage__item">
+                <div className="cs-plate ap-stage__shot">
+                  <img src={`/case/autopay/screen-${s.id}.webp`} alt={s.alt} width={1170} height={s.h} style={{ aspectRatio: `1170 / ${s.h}` }} loading="lazy" decoding="async" />
+                </div>
+                <figcaption className="ap-stage__k"><span>{s.id}</span>{s.t}</figcaption>
+                <div className="ap-stage__note ap-note">
+                  <div className="ap-note__head">
+                    <span className="ap-note__k">{s.nh}</span>
+                    <span className="ap-tags">
+                      {s.nev && <Ev ids={s.nev} />}
+                      {s.nq && <Tag k="hyp">{s.nq}</Tag>}
+                    </span>
+                  </div>
+                  {s.np.map((t) => <p key={t.slice(0, 24)}>{t}</p>)}
+                </div>
+              </figure>
+            ))}
+          </div>
+          </More>
+        </section>
+
+        {/* 08 — Core flows */}
         <section className="cs-sec" id="s-flow">
           <p className="cs-eyebrow">Core flows</p>
           <h2 className="cs-h2">Act on the mandate, be honest about the plan</h2>
@@ -702,88 +823,33 @@ export default function AutoPayPage() {
           <p className="cs-note">Later version: once moving between apps is live, screen 6 can offer Move it to PhonePe instead of the trip to GPay.</p>
         </section>
 
-        {/* 07 — Decisions */}
-        <section className="cs-sec" id="s-decisions">
-          <p className="cs-eyebrow">Decisions, reasons and trade-offs</p>
-          <h2 className="cs-h2">Seven decisions, and what each one costs</h2>
-          <ul className="ap-dkey" aria-label="Key">
-            <li><b className="ap-sign ap-sign--plus">+</b>For the person</li>
-            <li><b className="ap-sign ap-sign--biz">₹</b>For the business</li>
-            <li><b className="ap-sign ap-sign--cost">−</b>What it costs</li>
-          </ul>
+        {/* 09 — Constraints */}
+        <section className="cs-sec" id="s-constraints">
+          <p className="cs-eyebrow">Constraints</p>
+          <h2 className="cs-h2">What I couldn&apos;t change, and what I did about it</h2>
+          <p className="cs-lead">The first four come with UPI AutoPay. The last two are about how I worked.</p>
 
-          <div className="ap-decisions">
-            {decisions.map((d) => (
-              <article key={d.id} className="ap-card ap-dec">
-                <div className="ap-dec__top">
-                  <span className="ap-tag ap-tag--id">{d.id}</span>
-                  <a className="ap-dec__s" href={`#${d.anchor}`}>{d.s}</a>
-                </div>
-                <p className="ap-dec__t">{d.t}</p>
-                <ul className="ap-dec__rows">
-                  <li><b className="ap-sign ap-sign--plus" aria-label="For the person">+</b>{d.plus}</li>
-                  <li><b className="ap-sign ap-sign--biz" aria-label="For the business">₹</b>{d.biz}</li>
-                  <li><b className="ap-sign ap-sign--cost" aria-label="What it costs">−</b>{d.cost}</li>
-                </ul>
-                <details className="ap-dec__more">
-                  <summary>Reasoning</summary>
-                  <p>{d.full}</p>
-                  <p><b>Person.</b> {d.fullPlus}</p>
-                  <p><b>Business.</b> {d.fullBiz}</p>
-                  <p><b>Cost.</b> {d.fullCost}</p>
-                  {(d.hyp || d.fact) && (
-                    <span className="ap-tags">
-                      {d.hyp && <Tag k="hyp">Hypothesis</Tag>}
-                      {d.fact && <Tag k="fact">Fact</Tag>}
-                    </span>
-                  )}
-                </details>
-              </article>
-            ))}
-            <article className="ap-card ap-dec ap-dec--dropped">
-              <p className="ap-dec__k">Considered and dropped</p>
-              <ul className="ap-dropped">
-                <li><s>A Stop everything button</s><span>Makes stopping an SIP by accident too easy</span></li>
-                <li><s>Marking the plan cancelled on return from Youtube</s><span>The app has no way to know</span></li>
-                <li><s>Move it to PhonePe on screen 6, now</s><span>Moving between apps isn&apos;t confirmed live</span></li>
-              </ul>
-            </article>
-          </div>
-        </section>
-
-        {/* 08 — Final screens — exactly as designed, in their sequence */}
-        <section className="cs-sec" id="s-screens">
-          <p className="cs-eyebrow">Final screens</p>
-          <h2 className="cs-h2">Eight screens on one board</h2>
-          <p className="cs-lead">Follow the arrows from approving an AutoPay to stopping it. The notes say why each part is there.</p>
-
-          <ScreensBoard />
-
-          <More label="Every design note in full, with its evidence" wide>
-          <div className="ap-stage">
-            {screens.map((s) => (
-              <figure key={s.id} className="ap-stage__item">
-                <div className="cs-plate ap-stage__shot">
-                  <img src={`/case/autopay/screen-${s.id}.webp`} alt={s.alt} width={1170} height={s.h} style={{ aspectRatio: `1170 / ${s.h}` }} loading="lazy" decoding="async" />
-                </div>
-                <figcaption className="ap-stage__k"><span>{s.id}</span>{s.t}</figcaption>
-                <div className="ap-stage__note ap-note">
-                  <div className="ap-note__head">
-                    <span className="ap-note__k">{s.nh}</span>
-                    <span className="ap-tags">
-                      {s.nev && <Ev ids={s.nev} />}
-                      {s.nq && <Tag k="hyp">{s.nq}</Tag>}
-                    </span>
+          <div className="ap-cons">
+            <div className="ap-cons__cols" aria-hidden="true"><span>The limit</span><span>What I did</span></div>
+            <ul className="ap-cons__list">
+              {constraints.map((c) => (
+                <li key={c.t} className="ap-cons__row">
+                  <ApArt k={c.art} />
+                  <div className="ap-cons__limit">
+                    <p className="ap-cons__who">{c.who}{c.k && <Tag k={c.k}>{KIND_LABEL[c.k]}</Tag>}</p>
+                    <p className="ap-cons__t">{c.t}</p>
                   </div>
-                  {s.np.map((t) => <p key={t.slice(0, 24)}>{t}</p>)}
-                </div>
-              </figure>
-            ))}
+                  <div className="ap-cons__did">
+                    <p className="ap-cons__d"><span className="ap-cons__l">What I did</span>{c.d}</p>
+                    <a className="ap-cons__to" href={`#${c.to}`}>{c.toLabel}</a>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
-          </More>
         </section>
 
-        {/* 09 — Before and after */}
+        {/* 10 — Before and after */}
         <section className="cs-sec" id="s-before-after">
           <p className="cs-eyebrow">Before and after</p>
           <h2 className="cs-h2">From one Cancel button to two honest lines</h2>
@@ -828,7 +894,7 @@ export default function AutoPayPage() {
           <p className="cs-note">You won&apos;t be charged in future is a promise the app can&apos;t keep for the merchant&apos;s side.</p>
         </section>
 
-        {/* 10 — Measuring impact */}
+        {/* 11 — Measuring impact */}
         <section className="cs-sec" id="s-impact">
           <p className="cs-eyebrow">How impact would be measured</p>
           <h2 className="cs-h2">How I&apos;d know it worked</h2>
@@ -841,11 +907,12 @@ export default function AutoPayPage() {
           <ul className="ap-metrics">
             {metrics.map((m) => (
               <li key={m.id} className={`ap-card ap-metric ap-metric--${m.dir}`}>
-                <span className="ap-tag ap-tag--id">{m.id}</span>
-                <span className="ap-metric__role">{m.role}</span>
-                <span className="ap-metric__dir" aria-label={DIR_LABEL[m.dir]}>{DIR_GLYPH[m.dir]}</span>
+                <div className="ap-metric__head">
+                  <span className="ap-tag ap-tag--id">{m.id}</span>
+                  <p className="ap-metric__role"><b>{m.role}</b>{m.kind}</p>
+                </div>
+                <svg className="ap-metric__dir" viewBox="0 0 24 24" role="img" aria-label={DIR_LABEL[m.dir]}>{DIR_ART[m.dir]}</svg>
                 <p className="ap-metric__t">{m.t}</p>
-                <p className="ap-metric__b">{m.base}</p>
               </li>
             ))}
           </ul>
@@ -879,7 +946,7 @@ export default function AutoPayPage() {
           </ul>
         </section>
 
-        {/* 11 — Risks and next research */}
+        {/* 12 — Risks and next research */}
         <section className="cs-sec" id="s-next">
           <p className="cs-eyebrow">Dependencies, risks and what to research next</p>
           <h2 className="cs-h2">What has to be true, and what I&apos;d check first</h2>

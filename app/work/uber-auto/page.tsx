@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { rcTheme } from "@/lib/rcFonts";
+import BoardFrame from "@/components/BoardFrame";
+import { boardUrl } from "@/lib/boards";
+import QuoteStrip from "@/components/QuoteStrip";
+import Constraints from "@/components/uber/Constraints";
 import CaseStudyLayout, { type Toc } from "@/components/CaseStudyLayout";
 import Slide from "@/components/BoardSlide";
 import { UBER_SLIDES } from "@/components/uber/slides";
@@ -23,9 +27,10 @@ const TOC: Toc[] = [
   { id: "s-moment", num: "02", label: "The moment" },
   { id: "s-evidence", num: "03", label: "Evidence and limits" },
   { id: "s-before-after", num: "04", label: "Before and after" },
-  { id: "s-decisions", num: "05", label: "Decisions", star: true },
-  { id: "s-screens", num: "06", label: "Final screens", star: true },
-  { id: "s-impact", num: "07", label: "Expected impact" }
+  { id: "s-constraints", num: "05", label: "Constraints" },
+  { id: "s-decisions", num: "06", label: "Decisions", star: true },
+  { id: "s-screens", num: "07", label: "Final screens", star: true },
+  { id: "s-impact", num: "08", label: "Expected impact" }
 ];
 
 const S = Object.fromEntries(UBER_SLIDES.map((s) => [s.id, s]));
@@ -62,6 +67,8 @@ export default function UberAutoPage() {
           <div className="cs-meta__col"><span className="cs-meta__k">Skills</span><span className="cs-meta__v">Product thinking · Desk research · Service design · UX writing · Decision records</span></div>
         </div>
 
+        <QuoteStrip />
+
         <section className="cs-sec ub-sec" id="s-moment">
           <p className="cs-eyebrow">The moment</p>
           <Slide slide={S.moment} />
@@ -77,6 +84,11 @@ export default function UberAutoPage() {
           <Slide slide={S["before-after"]} />
         </section>
 
+        <section className="cs-sec ub-sec" id="s-constraints">
+          <p className="cs-eyebrow">Constraints</p>
+          <Constraints />
+        </section>
+
         <section className="cs-sec ub-sec" id="s-decisions">
           <p className="cs-eyebrow">Decisions</p>
           <div className="ub-stack">
@@ -88,17 +100,11 @@ export default function UberAutoPage() {
         <section className="cs-sec ub-sec" id="s-screens">
           <p className="cs-eyebrow">Final screens</p>
           <div className="ub-board">
-            <iframe
-              src="/case/uber/flow-board.html"
-              title="Uber Auto fare flow, 8 screens"
-              loading="lazy"
-              allow="fullscreen"
-              allowFullScreen
-            />
+            <BoardFrame src="/case/uber/flow-board.html" title="Uber Auto fare flow, 8 screens" />
           </div>
           <p className="cs-note ub-note">
-            Drag to look around, tap a screen to go to it, or walk through with the arrows.{" "}
-            <a href="/case/uber/flow-board.html" target="_blank" rel="noopener">Open the board on its own page</a>.
+            Drag or swipe to look around, and tap a screen to go to it. To zoom, pinch, Ctrl + scroll or use the + and − buttons.{" "}
+            <a href={boardUrl("/case/uber/flow-board.html")} target="_blank" rel="noopener">Open the board on its own page</a>.
           </p>
         </section>
 

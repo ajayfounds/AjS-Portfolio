@@ -166,13 +166,77 @@ const ART = {
       <rect x="24" y="42" width="30" height="18" rx="3" strokeDasharray="3 3" />
       <path d="M66 51h24M85 45l6 6-6 6" />
     </>
+  ),
+  /* constraints */
+  made: (
+    <>
+      <Phone x={18}>
+        <rect x="24" y="30" width="30" height="18" rx="3" fill={T.green} />
+        <path d="M32 39h14M26 60h26M26 70h16" />
+      </Phone>
+      <path d="M68 50h26" strokeDasharray="3 4" />
+      <Phone x={102} off>
+        <rect x="112" y="48" width="22" height="17" rx="3" fill={T.red} />
+        <path d="M117 48v-5a6 6 0 0 1 12 0v5" />
+      </Phone>
+    </>
+  ),
+  split: (
+    <>
+      <rect x="14" y="22" width="56" height="56" rx="7" fill={T.paper} />
+      <Check x={42} y={42} r={11} />
+      <path d="M26 65h32" />
+      <path d="M80 18v64" strokeDasharray="3 4" />
+      <rect x="90" y="22" width="56" height="56" rx="7" fill="none" strokeDasharray="4 3" />
+      <circle cx="118" cy="42" r="11" fill={T.amber} />
+      <Txt x={118} y={46.5} s={13}>?</Txt>
+      <path d="M102 65h32" strokeDasharray="3 4" />
+    </>
+  ),
+  once: (
+    <>
+      <Phone x={16}>
+        <rect x="21" y="40" width="32" height="16" rx="3" fill={T.blue} />
+        {[27, 33.6, 40.2, 46.8].map((c) => <circle key={c} cx={c} cy="48" r="1.9" fill={INK} stroke="none" />)}
+      </Phone>
+      <path d="M66 50h14M75 45l5 5-5 5" />
+      {[98, 119, 140].map((c) => <g key={c}><circle cx={c} cy="50" r="11.5" fill={T.red} /><Txt x={c} y={54.5} s={12}>₹</Txt></g>)}
+    </>
+  ),
+  nopin: (
+    <>
+      <Bank x={14} y={27} />
+      <path d="M12 82 62 22" stroke="#a33a2c" />
+      <path d="M68 50h14" strokeDasharray="3 4" />
+      <rect x="90" y="36" width="56" height="28" rx="6" fill="none" strokeDasharray="4 3" />
+      {[102, 112.7, 123.3, 134].map((c) => <circle key={c} cx={c} cy="50" r="3" fill={T.paper} />)}
+    </>
+  ),
+  nodata: (
+    <>
+      <path d="M18 14v70h72" />
+      <rect x="28" y="58" width="13" height="26" rx="2" strokeDasharray="3 3" />
+      <rect x="48" y="44" width="13" height="40" rx="2" strokeDasharray="3 3" />
+      <rect x="68" y="28" width="13" height="56" rx="2" strokeDasharray="3 3" />
+      <circle cx="122" cy="50" r="18" fill={T.amber} />
+      <Txt x={122} y={56.5} s={19}>?</Txt>
+    </>
+  ),
+  public: (
+    <>
+      <circle cx="38" cy="36" r="12" fill={T.blue} />
+      <path d="M16 82c0-15 9-24 22-24s22 9 22 24z" fill={T.blue} />
+      <rect x="80" y="26" width="42" height="54" rx="5" fill={T.paper} />
+      <rect x="92" y="16" width="42" height="54" rx="5" fill={T.paper} />
+      <path d="M101 30h24M101 41h24M101 52h15" />
+    </>
   )
 } satisfies Record<string, ReactNode>;
 
 export type ArtKey = keyof typeof ART;
 
 /* where each drawing starts, so they all sit flush with the text under them */
-const LEFT: Record<ArtKey, number> = { who: 10, job: 26, question: 18, why: 12, link: 11, apps: 14, confirm: 11, schedule: 30, hurry: 14, merchants: 8, fails: 18, moves: 18 };
+const LEFT: Record<ArtKey, number> = { who: 10, job: 26, question: 18, why: 12, link: 11, apps: 14, confirm: 11, schedule: 30, hurry: 14, merchants: 8, fails: 18, moves: 18, made: 18, split: 14, once: 16, nopin: 13, nodata: 18, public: 16 };
 
 export default function ApArt({ k }: { k: ArtKey }) {
   return (

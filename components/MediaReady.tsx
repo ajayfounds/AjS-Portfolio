@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { CASE_HEROES, warm } from "@/lib/media";
+import { onPhone } from "@/lib/device";
 
 type Media = HTMLImageElement | HTMLVideoElement;
 
@@ -68,7 +69,7 @@ export default function MediaReady() {
     afterLoad(() => {
       if (cancelled) return;
       prefetchLazy();
-      if (pathname === "/") Object.values(CASE_HEROES).forEach((src) => warm(src));
+      if (pathname === "/" && !onPhone()) Object.values(CASE_HEROES).forEach((src) => warm(src));
     });
     return () => { cancelled = true; };
   }, [pathname]);

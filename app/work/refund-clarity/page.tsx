@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { Libre_Baskerville, Inter, Red_Hat_Mono, IBM_Plex_Sans } from "next/font/google";
 import { GeistMono } from "geist/font/mono";
 import { rcTheme } from "@/lib/rcFonts";
+import QuoteStrip from "@/components/QuoteStrip";
 import CaseStudyLayout, { type Toc } from "@/components/CaseStudyLayout";
 import ProtoFlow from "@/components/ProtoFlow";
 import InViewOnce from "@/components/InViewOnce";
@@ -407,6 +408,8 @@ export default function RefundClarityCaseStudy() {
           <div className="cs-meta__col"><span className="cs-meta__k">Team</span><span className="cs-meta__v">Solo</span></div>
           <div className="cs-meta__col"><span className="cs-meta__k">Skills</span><span className="cs-meta__v">Research, Service design, UX writing, Concept screens</span></div>
         </div>
+
+        <QuoteStrip />
 
         <div className="irc-short" aria-label="The case in four numbers">
           {short.map((c) => (

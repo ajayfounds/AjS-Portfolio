@@ -6,13 +6,20 @@ import Reveal from "./Reveal";
 import { projects, site, workGroups } from "@/lib/data";
 import { CASE_HEROES, warm } from "@/lib/media";
 import WorkSwitch from "./WorkSwitch";
+import { rcFontVars } from "@/lib/rcFonts";
 
 // card copy marks its numbers with **double stars**; they render in bold
 function Rich({ text }: { text: string }) {
   return <>{text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))}</>;
 }
 
-const SWITCH_GROUPS = workGroups.map((g) => ({ key: g.key, label: g.key === "build" ? "Web and AI" : g.title }));
+const SWITCH_GROUPS = workGroups
+  .map((g) => ({
+    key: g.key,
+    label: g.key === "build" ? "Web and AI" : g.title,
+    count: projects.filter((p) => !p.hidden && p.group === g.key).length,
+  }))
+  .filter((g) => g.count);
 
 // Card loops start downloading on first paint (they sit under the intro), with the
 // box sized from the file's real dimensions so nothing jumps when it arrives.
@@ -124,7 +131,7 @@ export default function Work() {
         if (!items.length) return null;
         return (
       <div className="work__group" key={group.key} id={`work-${group.key}`}>
-      <h3 className="work__group-title">{group.title}</h3>
+      <h3 className={`work__group-title ${rcFontVars}`}>{group.title}</h3>
       <ul className="work__grid">
         {items.map((p) => {
           // running position across every group, for load priority and the reveal stagger

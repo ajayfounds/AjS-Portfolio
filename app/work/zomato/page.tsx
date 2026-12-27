@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { rcTheme } from "@/lib/rcFonts";
+import BoardFrame from "@/components/BoardFrame";
+import { boardUrl } from "@/lib/boards";
+import QuoteStrip from "@/components/QuoteStrip";
+import Constraints from "@/components/zomato/Constraints";
 import CaseStudyLayout, { type Toc } from "@/components/CaseStudyLayout";
 import Slide from "@/components/BoardSlide";
 import { ZOMATO_BOARDS } from "@/components/zomato/boards";
@@ -22,9 +26,10 @@ const TOC: Toc[] = [
   { id: "s-problem", num: "02", label: "Problem statement" },
   { id: "s-evidence", num: "03", label: "Evidence and open checks" },
   { id: "s-how", num: "04", label: "How it works" },
-  { id: "s-decisions", num: "05", label: "Decisions", star: true },
-  { id: "s-screens", num: "06", label: "Final screens", star: true },
-  { id: "s-experiment", num: "07", label: "Experiment" }
+  { id: "s-constraints", num: "05", label: "Constraints" },
+  { id: "s-decisions", num: "06", label: "Decisions", star: true },
+  { id: "s-screens", num: "07", label: "Final screens", star: true },
+  { id: "s-experiment", num: "08", label: "Experiment" }
 ];
 
 const B = Object.fromEntries(ZOMATO_BOARDS.map((b) => [b.id, b]));
@@ -61,6 +66,8 @@ export default function ZomatoPage() {
           <div className="cs-meta__col"><span className="cs-meta__k">Skills</span><span className="cs-meta__v">Product thinking · Desk research · Interaction design · Experiment design · Design handoff</span></div>
         </div>
 
+        <QuoteStrip />
+
         <section className="cs-sec ub-sec" id="s-problem">
           <p className="cs-eyebrow">Problem statement</p>
           <Slide slide={B.journey} />
@@ -76,6 +83,11 @@ export default function ZomatoPage() {
           <Slide slide={B.logic} />
         </section>
 
+        <section className="cs-sec ub-sec" id="s-constraints">
+          <p className="cs-eyebrow">Constraints</p>
+          <Constraints />
+        </section>
+
         <section className="cs-sec ub-sec" id="s-decisions">
           <p className="cs-eyebrow">Decisions</p>
           <Slide slide={B.decisions} />
@@ -84,17 +96,11 @@ export default function ZomatoPage() {
         <section className="cs-sec ub-sec" id="s-screens">
           <p className="cs-eyebrow">Final screens</p>
           <div className="ub-board">
-            <iframe
-              src="/case/zomato/screens-board.html"
-              title="Maybe for tonight?, seven screens and the handoff notes"
-              loading="lazy"
-              allow="fullscreen"
-              allowFullScreen
-            />
+            <BoardFrame src="/case/zomato/screens-board.html" title="Maybe for tonight?, seven screens and the handoff notes" />
           </div>
           <p className="cs-note ub-note">
-            Drag to look around, tap a screen to go to it, or walk through with the arrows.{" "}
-            <a href="/case/zomato/screens-board.html" target="_blank" rel="noopener">Open the board on its own page</a>.
+            Drag or swipe to look around, and tap a screen to go to it. To zoom, pinch, Ctrl + scroll or use the + and − buttons.{" "}
+            <a href={boardUrl("/case/zomato/screens-board.html")} target="_blank" rel="noopener">Open the board on its own page</a>.
           </p>
         </section>
 
